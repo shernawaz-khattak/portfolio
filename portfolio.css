@@ -93,3 +93,68 @@ footer{padding-block:clamp(2rem,4vw,3.5rem)}footer h2{font-size:clamp(2.1rem,3vw
 #picture-viewer footer{padding:.6rem 1rem;background:#fff;text-align:right}
 html:has(#picture-viewer[open]){overflow:hidden}
 @media(max-width:42rem){.credential-picture{height:clamp(13rem,58vw,18rem)}.double-media .credential-mount{grid-template-columns:1fr}.double-media .credential-picture+.credential-picture{border:0;border-top:1px solid #cbd6ce}}
+
+/* Keep the current heading clear as the directory scrolls beneath the menu. */
+.site-header:not(.over-photo) { background: #102d31; }
+
+/* Certificate directory and the single professional qualification. */
+#licenses-certifications .section-title > a { font-weight: 550; font-size: .95rem; }
+.activity-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 0;
+  column-gap: clamp(1.5rem, 5vw, 4.25rem);
+  margin: 1.35rem 0 2rem;
+}
+.activity-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .72rem .2rem .72rem 0;
+  min-height: 2.85rem;
+  text-decoration: none;
+  font-weight: 550;
+  font-size: 1rem;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--rule);
+}
+.activity-nav a::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  margin: 0 .25rem .2rem 0;
+  border: solid #53756f;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  flex: none;
+}
+.activity-nav a:hover, .activity-nav a:focus-visible {
+  color: var(--deep);
+  border-color: #567b72;
+  text-decoration: underline;
+}
+.activity-group .credential-card:only-child { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  .activity-group .credential-card:only-child {
+    display: grid;
+    grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
+  }
+  .credential-card:only-child .credential-mount {
+    display: flex;
+    align-items: center;
+    border: 0;
+    border-right: 1px solid var(--rule);
+  }
+  .credential-card:only-child .credential-picture { width: 100%; }
+  .credential-card:only-child .detail { justify-content: center; }
+  .credential-card:only-child .record { margin-top: .65rem; }
+}
+@media (max-width: 46rem) {
+  .activity-nav { grid-template-columns: 1fr; }
+  .activity-nav a { font-size: .96rem; }
+}
+@media (max-width: 28rem) {
+  .activity-group > h3 { font-size: 1.08rem; gap: .55rem; }
+  .credential-card .credential-meta { font-size: .82rem; }
+}
