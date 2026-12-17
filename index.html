@@ -1,38 +1,91 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio · Sher Nawaz Khattak</title>
-<meta name="description" content="Explore Sher Nawaz Khattak’s Coursera certificates, Credly badges, and licenses and certifications listed on LinkedIn.">
-<meta name="theme-color" content="#122c31"><meta name="color-scheme" content="light"><meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="favicon.png" type="image/png">
-<link rel="preload" href="instrumentserif.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="portfolio.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sher Nawaz Khattak · Portfolio</title>
+  <meta name="description" content="Sher Nawaz Khattak studies Computer Systems Engineering at UET Peshawar. Explore his embedded systems work, certificates, badges and activities.">
+  <meta name="theme-color" content="#122c31">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preload" href="instrumentserif.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="portfolio.css">
+  <link rel="stylesheet" href="home.css">
+  <script src="navigation.js" defer></script>
 </head>
-<body><a class="skip" href="#certifications">Skip to credentials</a>
-<header class="hero"><div class="wrap intro">
-<p class="degree">Sher Nawaz Khattak</p><h1>Portfolio</h1>
-<nav class="section-nav" aria-label="Portfolio sections"><a href="#certifications">Coursera certificates</a><a href="#credly">Credly badges</a><a href="#licenses-certifications">Licenses &amp; certifications</a></nav>
-</div></header><main class="wrap"><section id="certifications" class="section"><h2>Coursera certificates</h2>
+<body id="home">
+  <a class="skip" href="#certifications">Skip to certificates</a>
+  <header class="site-header">
+    <div class="wrap topbar">
+      <a href="#home" class="monogram" aria-label="Sher Nawaz Khattak, home">SNK</a>
+      <nav class="primary" aria-label="Main navigation">
+        <a href="#home" class="home-link" aria-current="location">Home</a>
+        <div class="certificate-menu">
+          <button type="button" id="cert-toggle" aria-expanded="false" aria-controls="cert-links">
+            Certificates <span class="chevron" aria-hidden="true"></span>
+          </button>
+          <div id="cert-links" hidden>
+            <a href="#certifications">Coursera certificates</a>
+            <a href="#credly">Credly badges</a>
+            <a href="#licenses-certifications">Licenses &amp; certifications</a>
+            <div class="subsections">
+              <a href="#academic">Academic &amp; technical recognition</a>
+              <a href="#competitions">Competitions</a>
+              <a href="#leadership">Leadership &amp; representation</a>
+              <a href="#volunteering">Volunteering &amp; service</a>
+              <a href="#participation">Event participation</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="welcome" aria-labelledby="name">
+      <div class="campus">
+        <img src="uet-peshawar.webp" width="780" height="1040" fetchpriority="high"
+             alt="Sher Nawaz Khattak at the main entrance of UET Peshawar">
+      </div>
+      <div class="wrap welcome-inner">
+        <div class="bio">
+          <p class="discipline">Computer Systems Engineering</p>
+          <h1 id="name">Sher Nawaz Khattak</h1>
+          <p class="about">I study at UET Peshawar and work on embedded systems at the Secured IoT Devices Lab. My current project uses gas sensors to give mining communities an early warning of dangerous conditions.</p>
+          <div class="home-actions">
+            <a class="browse" href="#certifications">View certificates</a>
+            <a href="https://github.com/shernawaz-khattak">GitHub</a>
+            <a href="https://www.linkedin.com/in/sher-nawaz-khattak-12a783335/">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap" id="credentials">
+<section id="certifications" class="section"><h2>Coursera certificates</h2>
 <section class="group"><h3>Linux &amp; scripting</h3><div class="cards"><article class="certificate">
       <div class="mount"><div class="paper"><img src="certificates/ibm-linux.jpg" alt="Hands-on Introduction to Linux Commands and Shell Scripting certificate awarded to Sher Nawaz" width="1772" height="928" loading="lazy"></div></div>
       <div class="detail"><p class="issuer">IBM</p><h4>Hands-on Introduction to Linux Commands and Shell Scripting</h4>
       <p class="takeaway">Working with files, pipes and shell commands gives me a foundation for using Linux-based engineering tools.</p>
       <div class="record"><time datetime="2026-07">July 2026</time>
         <a href="https://www.coursera.org/account/accomplishments/verify/FX3QC7SUJL2U" aria-label="Verify Hands-on Introduction to Linux Commands and Shell Scripting on Coursera">Verify on Coursera</a></div></div>
-    </article><article class="certificate">
+    </article>
+    <article class="certificate">
       <div class="mount"><div class="paper"><img src="certificates/bash-scripting.jpg" alt="The Bash Shell and Basic Scripting in Linux certificate awarded to Sher Nawaz" width="1772" height="928" loading="lazy"></div></div>
       <div class="detail"><p class="issuer">Coursera</p><h4>The Bash Shell and Basic Scripting in Linux</h4>
       <p class="takeaway">A Bash script lets me capture a sequence of commands and rerun it when inputs change. That is useful for repeatable builds and tests.</p>
       <div class="record"><time datetime="2026-07">July 2026</time>
         <a href="https://www.coursera.org/account/accomplishments/verify/0BYRNQKC4WW7" aria-label="Verify The Bash Shell and Basic Scripting in Linux on Coursera">Verify on Coursera</a></div></div>
-    </article></div></section><section class="group"><h3>Systems &amp; AI</h3><div class="cards"><article class="certificate">
+    </article></div></section>
+<section class="group"><h3>Systems &amp; AI</h3><div class="cards"><article class="certificate">
       <div class="mount"><div class="paper"><img src="certificates/systems-engineering.jpg" alt="The Need for Systems Engineering certificate awarded to Sher Nawaz" width="1772" height="928" loading="lazy"></div></div>
       <div class="detail"><p class="issuer">University of Colorado Boulder</p><h4>The Need for Systems Engineering</h4>
       <p class="takeaway">Thinking about a whole system helps me ask how its parts fit together. For a gas monitor, that includes the path from sensor reading to warning.</p>
       <div class="record"><time datetime="2026-06">June 2026</time>
         <a href="https://www.coursera.org/account/accomplishments/verify/FDRNNC5OXI81" aria-label="Verify The Need for Systems Engineering on Coursera">Verify on Coursera</a></div></div>
-    </article><article class="certificate">
+    </article>
+    <article class="certificate">
       <div class="mount"><div class="paper"><img src="certificates/ai-for-everyone.jpg" alt="AI For Everyone certificate awarded to Sher Nawaz" width="1772" height="928" loading="lazy"></div></div>
       <div class="detail"><p class="issuer">DeepLearning.AI</p><h4>AI For Everyone</h4>
       <p class="takeaway">For a sensor project, I can ask what data a model would need and whether a simple threshold already answers the question.</p>
@@ -43,7 +96,8 @@
 <section class="section" id="credly" aria-labelledby="credly-heading">
 <div class="section-title"><h2 id="credly-heading">Credly badges</h2><a href="https://www.credly.com/users/shernawaz-khattak.e8fc876b">View my Credly profile</a></div>
 <ul class="badges"><li><a href="https://www.credly.com/badges/148eec44-f1ac-40f9-a1bd-a625aa31c9cc"><img alt="" src="certificates/148eec44-f1ac-40f9-a1bd-a625aa31c9cc.png" width="84" height="84" loading="lazy"><span class="badge-info"><span class="issuer">Cisco</span><strong>Cisco Networking Academy Learn-A-Thon 2026</strong><time datetime="2026-04-29">April 2026</time><span class="verify">View on Credly</span></span></a></li><li><a href="https://www.credly.com/badges/3da7fa64-b34b-4d75-bca4-d88e11ab7e3e"><img alt="" src="certificates/3da7fa64-b34b-4d75-bca4-d88e11ab7e3e.png" width="84" height="84" loading="lazy"><span class="badge-info"><span class="issuer">Cisco</span><strong>Operating Systems Basics</strong><time datetime="2026-03-09">March 2026</time><span class="verify">View on Credly</span></span></a></li><li id="networking-basics"><a href="https://www.credly.com/badges/c0d4310f-bf69-4d36-be82-c3fa3a093eca"><img alt="" src="certificates/c0d4310f-bf69-4d36-be82-c3fa3a093eca.png" width="84" height="84" loading="lazy"><span class="badge-info"><span class="issuer">Cisco</span><strong>Networking Basics</strong><time datetime="2026-03-05">March 2026</time><span class="verify">View on Credly</span></span></a></li><li id="network-technician"><a href="https://www.credly.com/badges/cd3b1760-4389-44b9-b12f-1b20846bf3b4"><img alt="" src="certificates/cd3b1760-4389-44b9-b12f-1b20846bf3b4.png" width="84" height="84" loading="lazy"><span class="badge-info"><span class="issuer">Cisco</span><strong>Network Technician Career Path</strong><time datetime="2026-03-03">March 2026</time><span class="verify">View on Credly</span></span></a></li><li id="aws-community-day"><a href="https://www.credly.com/badges/1a9d23b2-3054-4e9a-a6d1-575816e0d636"><img alt="" src="certificates/1a9d23b2-3054-4e9a-a6d1-575816e0d636.png" width="84" height="84" loading="lazy"><span class="badge-info"><span class="issuer">AWS Community</span><strong>AWS Student Community Day Participant</strong><time datetime="2026-01-29">January 2026</time><span class="verify">View on Credly</span></span></a></li></ul>
-</section><section class="section" id="licenses-certifications" aria-labelledby="licenses-title">
+</section>
+<section class="section" id="licenses-certifications" aria-labelledby="licenses-title">
   <div class="section-title">
     <h2 id="licenses-title">Licenses &amp; certifications</h2>
     <a href="https://www.linkedin.com/in/sher-nawaz-khattak-12a783335/details/certifications/">All credentials on LinkedIn</a>
@@ -269,7 +323,8 @@
       </article>
     </div>
   </section>
-</section></main>
+</section>    </div>
+  </main>
 <dialog id="picture-viewer" aria-labelledby="viewer-title">
   <header><h2 id="viewer-title">Credential preview</h2><button id="viewer-close" type="button" autofocus>Close</button></header>
   <div class="viewer-body"><img id="viewer-image" alt=""></div>
