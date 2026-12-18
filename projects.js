@@ -154,6 +154,7 @@ const $ = selector => document.querySelector(selector);
 const grid = $('#work-grid'), filter = $('#work-filter'), modal = $('#work-dialog');
 const body = $('#work-body'), labs = window.projectDemos;
 const play = '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M3 2.8q0-1.6 1.5-.8l9 5.1q1.5.9 0 1.8l-9 5.1q-1.5.8-1.5-.8z"/></svg>';
+const controller = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h10c2.3 0 3.4 1.7 3.9 4.1l1.3 6.2a2.6 2.6 0 0 1-4.4 2.3L15 15.4H9l-2.8 2.7a2.6 2.6 0 0 1-4.4-2.3l1.3-6.2C3.6 7.2 4.7 5.5 7 5.5Z"/><path d="M5.7 10.6h4.1M7.75 8.55v4.1M15 11.6h.1M17.6 9.4h.1"/></svg>';
 const doc = '<svg viewBox="0 0 20 20" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6M7 14h5"/></svg>';
 const esc = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const modeLink = (p,mode,label,icon) => mode==='demo' && p.external
@@ -173,7 +174,11 @@ grid.innerHTML = catalogue.map(p=>`
       <p class="work-tech">${esc(p.tech)}</p>
       <h3>${esc(p.title)}</h3>
       <p class="work-summary">${esc(p.summary)}</p>
-      <div class="work-links">${modeLink(p,'demo',p.id==='vacuum'?'Watch demo':'Live demo',play)}${modeLink(p,'docs','Documentation',doc)}</div>
+      <div class="work-links${p.id==='vacuum'?' vacuum-links':''}">
+        ${modeLink(p,'demo',p.id==='vacuum'?'Watch demo':'Live demo',play)}
+        ${p.id==='vacuum'?modeLink(p,'sim','Simulation',controller):''}
+        ${modeLink(p,'docs','Documentation',doc)}
+      </div>
     </div>
   </article>`).join('');
 for (const art of grid.querySelectorAll('[data-poster]')) labs.poster(art.dataset.poster,art);

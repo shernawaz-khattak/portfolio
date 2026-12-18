@@ -193,6 +193,28 @@ html:has(#work-dialog[open]) { overflow:hidden }
  .monogram { font-size:1.56rem }
 }
 
+/* Keep both vacuum demos side by side even on a narrow project card. */
+.work-copy:has(.vacuum-links) { container-type:inline-size }
+.vacuum-links { display:grid; grid-template-columns:1fr 1fr auto; gap:.55rem }
+.vacuum-links a { font-size:.865rem; gap:.32rem; white-space:nowrap; min-height:2.75rem }
+.vacuum-links :is(.work-demo,.work-sim) {
+  justify-content:center; padding:.55rem .42rem; border-radius:.36rem; text-decoration:none
+}
+.vacuum-links .work-sim { background:#eff6f2; color:#143e3c; border:1px solid #73998e }
+.vacuum-links .work-sim:hover { background:#d9ece3; border-color:#246253 }
+.vacuum-links .work-docs { justify-self:center }
+@container (max-width:22.4rem) {
+  .vacuum-links { grid-template-columns:1fr 1fr; row-gap:.31rem }
+  .vacuum-links .work-docs { grid-column:1/-1; min-height:2.3rem }
+}
+@container (max-width:16rem) {
+  .vacuum-links a { font-size:.8rem; gap:.22rem }
+  .vacuum-links :is(.work-demo,.work-sim) { padding-inline:.2rem }
+}
+@container (max-width:14.5rem) {
+  .vacuum-links svg { display:none }
+}
+
 /* The vacuum project opens on the build and keeps the model in its own tab. */
 .work-art.board-vacuum {
   grid-template-columns:55% 45%; grid-template-rows:minmax(0,1fr); position:relative;
