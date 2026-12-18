@@ -351,7 +351,7 @@ function controlMarkup(c){
 }
 function mount(p,el){
   const model=models[p.id];
-  let s=model.initial(),timer=null;
+  let s=model.initial(),timer=null,paused=false;
   el.innerHTML=`<div class="lab">
     <div><div class="work-art board-${p.id}" aria-hidden="true"></div>
     <div class="lab-result" role="status" aria-live="polite"></div></div>
@@ -377,8 +377,11 @@ function mount(p,el){
         if(c.min!==undefined)lab.querySelector(`[data-readout="${c.key}"]`).textContent=s[c.key]+c.unit;
       }
     }
-    if(s.running&&!timer)timer=setInterval(()=>{model.action(s,'tick');refresh()},340);
-    if(!s.running&&timer){clearInterval(timer);timer=null}
+    syncTimer();
+  }
+  function syncTimer(){
+    if(s.running&&!paused&&!timer)timer=setInterval(()=>{model.action(s,'tick');refresh()},340);
+    if((paused||!s.running)&&timer){clearInterval(timer);timer=null}
   }
   if(image){
     // The slider and the draggable divider share a single position.
@@ -419,7 +422,10 @@ function mount(p,el){
     refresh();
   });
   refresh();
-  return ()=>{clearInterval(timer);image?.dispose()};
+  return {
+    setPaused(value){paused=value;syncTimer()},
+    dispose(){clearInterval(timer);image?.dispose()}
+  };
 }
 return {poster,mount};
 })();

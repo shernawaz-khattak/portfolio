@@ -187,16 +187,37 @@ function documentation(p) {
     ${p.external?`<a href="${p.external}" target="_blank" rel="noopener">Hosted preview ↗</a>`:''}</div>
     </div>`;
 }
-let active, cleanup, trigger;
-function clearDemo(){ cleanup?.();cleanup=undefined;body.replaceChildren(); }
+// Keep both views for the lifetime of one open project. Closing it releases
+// any local photo, timers and sample data, even when the guide is visible.
+let active, demo, demoPanel, guidePanel, trigger;
+function clearDemo(){
+  demo?.dispose();
+  active=demo=demoPanel=guidePanel=undefined;
+  body.replaceChildren();
+}
 function show(p,mode){
-  clearDemo();
-  active = p;
-  $('#work-title').textContent = p.title;
-  $('#work-stack').textContent = p.tech;
-  for (const button of modal.querySelectorAll('.work-switch button')) button.setAttribute('aria-pressed',String(button.dataset.screen===mode));
-  if(mode==='docs')body.innerHTML=documentation(p);
-  else cleanup=labs.mount(p,body);
+  if(active!==p){
+    clearDemo();
+    active=p;
+    $('#work-title').textContent=p.title;
+    $('#work-stack').textContent=p.tech;
+    demoPanel=document.createElement('div');
+    guidePanel=document.createElement('div');
+    guidePanel.innerHTML=documentation(p);
+    body.append(demoPanel,guidePanel);
+  }
+  const reading=mode==='docs';
+  demoPanel.hidden=reading;
+  guidePanel.hidden=!reading;
+  if(!reading && !demo) demo=labs.mount(p,demoPanel);
+  demo?.setPaused(reading);
+  if(reading && demo){
+    const action=guidePanel.querySelector('[data-screen="demo"]');
+    action.lastChild.textContent='Return to demo';
+  }
+  for(const button of modal.querySelectorAll('.work-switch button')){
+    button.setAttribute('aria-pressed',String(button.dataset.screen===mode));
+  }
   if(!modal.open) modal.showModal();
   body.scrollTop=0;
   modal.scrollTop=0;
@@ -222,7 +243,7 @@ modal.addEventListener('click',e=>{
   if(tab && tab.getAttribute('aria-pressed')!=='true'){
     history.replaceState(history.state,'',`#${tab.dataset.screen}-${active.id}`);
     route();
-    if(!tab.isConnected) $('.work-switch [data-screen="demo"]').focus();
+    if(guidePanel.contains(tab)) $('.work-switch [data-screen="demo"]').focus();
   } else if(e.target.closest('.work-close') || e.target===modal && !inside(e,modal.getBoundingClientRect())) modal.close();
 });
 function inside(e,r){return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom}
