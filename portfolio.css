@@ -134,12 +134,12 @@ html:has(#picture-viewer[open]){overflow:hidden}
 /* Each gallery has a common grid. Keep the categories visible even in a shared row. */
 .cards, .badges {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 1.6vw, 1.35rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.85rem, 1.35vw, 1.25rem);
   margin-top: 1.65rem;
 }
 .cards {
-  --preview: clamp(13.5rem, 18vw, 15rem);
+  --preview: clamp(11.25rem, 15.4vw, 14rem);
 }
 .card-group { display: contents; }
 .cards article, .badges li {
@@ -220,7 +220,23 @@ article:nth-child(even) > :is(.mount, .credential-mount)::before {
 }
 .credential-card .record, .certificate .record { gap: .4rem .75rem; }
 .credential-card .record a, .certificate .record a { font-size: .89rem; }
-@media (max-width: 64rem) {
+@media (min-width: 64rem) {
+  #credentials { width: min(81rem, 93%); }
+  .cards .category { font-size: clamp(.81rem, 1.04vw, .9rem); padding-inline: .85rem; }
+  .cards .detail { padding: clamp(.9rem, 1.25vw, 1.15rem); }
+  .cards .takeaway { font-size: clamp(.92rem, 1.11vw, 1rem); }
+  .cards h4 { font-size: clamp(1.42rem, 1.82vw, 1.65rem); text-wrap: pretty; }
+  .badges li a { padding: .85rem; gap: .75rem; }
+  .badges img { width: clamp(3.5rem, 4.9vw, 4.65rem); height: auto; }
+  .badge-info { min-width: 0; }
+  .badge-info strong { font-size: clamp(1.3rem, 1.65vw, 1.5rem); }
+}
+@media (min-width: 64rem) and (max-width: 74rem) {
+  .cards .category { min-height: 3.2rem; padding-block: .4rem; }
+  .cards .record { column-gap: .35rem; font-size: .85rem; }
+  .cards .record :is(a,time) { font-size: .84rem; }
+}
+@media (max-width: 63.999rem) {
   .cards, .badges { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .cards { --preview: clamp(13rem, 26vw, 16rem); }
 }
