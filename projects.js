@@ -5,27 +5,27 @@ const groups = ['All projects', 'Embedded & IoT', 'Algorithms & signals', 'Softw
 const catalogue = [
   {
     id: 'tank', group: 1, title: 'Hostel Tank Monitor', tech: 'ESP32 · React · Node.js · SQLite',
-    summary: 'A dashboard for spotting low water levels and catching a pump that keeps running after a stop command.',
+    summary: 'Track the hostel’s 1,000-litre tank through peak demand. Test what happens when the pump ignores a stop command.',
     purpose: 'A hostel warden needs to know how much water is left during peak use. I built a dashboard with separate inputs for a tank simulator and ESP32 sensor readings.',
     steps: [
       'An ultrasonic sensor measures the gap above the water. The ESP32 sends readings to an Express server, which stores measurements and events in SQLite.',
       'The automatic controller starts filling at 25% and stops at 85%. Between those levels it remembers the last command, preventing rapid switching.',
       'The dashboard compares the command with pump feedback. A pump that keeps running after a stop request triggers an alert.'
     ],
-    tryIt: 'Start at 20% and advance five minutes. With 40 L/min coming in and 12 L/min going out, the 1,000 L tank gains 140 L. Try a stuck pump near the upper limit.',
-    scope: 'This simulation uses a virtual tank and pump. The hardware path is for telemetry, and the physical installation is pending.'
+    tryIt: 'Start the clock to watch one simulated minute per tick, or advance five minutes at once. Peak demand takes 12 L/min from a 40 L/min supply. Test a stuck pump to start a new run near the upper limit, then clear the fault.',
+    scope: 'This simulation uses a rendered tank and virtual pump feedback. The inlet starts at 25% and stops at 85%. The readings come from the model.'
   },
   {
     id: 'route', group: 2, title: 'Peshawar Emergency Route Planner', tech: 'C++ · Graphs · Dijkstra’s algorithm', linkedin: true,
-    summary: 'Find the quickest route through a sample road network and see what happens when a road closes.',
+    summary: 'Explore routes between Peshawar landmarks on a street map, then test how a closure changes the fastest path in a sample network.',
     purpose: 'I built a C++ console planner that can load a 12-location Peshawar map or accept a custom network. It reports the route, total travel time and distances from the starting point.',
     steps: [
       'Each intersection is a node. Each two-way road has one travel time and a shared closure flag for both directions.',
       'Dijkstra’s algorithm visits the nearest unsettled location first. A priority queue keeps track of which one to try next.',
       'The planner skips closed roads and follows predecessor links back from the destination. If no path remains, it reports the destination as unreachable.'
     ],
-    tryIt: 'Close the highlighted road and compare the minutes and stops. Select Warsak Road, then close its only connection to Dalazak Road to test an unreachable destination.',
-    scope: 'The simulation uses 12 locations, 19 roads and fictional travel times. Do not use it for navigation or emergency dispatch.'
+    tryIt: 'Compare two landmarks in Street map. Switch to Road closure exercise to run Dijkstra’s algorithm locally. Close the first road to see the detour, or block the only link to Warsak Road.',
+    scope: 'Street estimates use OpenStreetMap and OSRM for the selected landmarks, without live traffic. The separate closure exercise uses 12 locations, 19 links and fictional times. For demonstration only. Do not use for navigation or emergency dispatch.'
   },
   {
     id: 'vision', group: 2, title: 'Real-Time Edge Detection', tech: 'C++ · OpenCV · CMake', linkedin: true,
@@ -41,15 +41,15 @@ const catalogue = [
   },
   {
     id: 'radar', group: 2, title: 'Radar & Signal Processing', tech: 'MATLAB · Fourier analysis',
-    summary: 'Explore how target distance changes echo timing and how motion shifts the received frequency.',
+    summary: 'Track a moving target on a radar sweep. Measure the echo delay and see the Doppler peak shift as the target changes direction.',
     purpose: 'I paired seven MATLAB experiments with an interactive radar display. The experiments cover signal generation and operations, convolution, Fourier series, sampling, and the spectra of continuous and discrete signals.',
     steps: [
       'The model sends a pulse toward a target. Its echo travels twice the range, so round-trip time equals twice the range divided by wave speed.',
       'Motion along the line of sight changes the received frequency. The Doppler shift is approximately twice the closing speed divided by wavelength.',
       'The browser uses a 10 GHz example carrier and a wave speed of 300 million metres per second. Positive speed means the target is approaching.'
     ],
-    tryIt: 'Set range to 3 km and speed to 15 m/s. Expect a 20 μs delay and a +1,000 Hz shift. Reverse the speed to change the sign without changing the delay.',
-    scope: 'This idealised model illustrates the radar experiment. It omits noise, signal loss and reflections from other objects.'
+    tryIt: 'At 3 km and 15 m/s, look for a 20 μs delay and a +1,000 Hz shift. Reverse direction to move the spectral peak to the other side of zero. Track the target to see the range change.',
+    scope: 'One simulated target, with 10 seconds of motion per tick. The sweep is illustrative. The 128-sample spectrum has 50 Hz bins, so its peak can differ slightly from the calculated shift.'
   },
   {
     id: 'raabta', group: 3, title: 'Raabta QR Safety Tags', tech: 'JavaScript · Node.js · PostgreSQL',
@@ -66,27 +66,27 @@ const catalogue = [
   },
   {
     id: 'hospital', group: 3, title: 'Hospital Management System', tech: 'React · Express · PostgreSQL',
-    summary: 'Follow an appointment from booking through check-in and see how a cancellation releases a time slot.',
+    summary: 'Manage two clinic schedules. Book a slot, check in a visitor, complete a visit or cancel a booking and see the time reopen.',
     purpose: 'I worked on a hospital application with separate staff and patient portals. Appointment scheduling, ward activity, lab requests, pharmacy records and billing share a database.',
     steps: [
       'The React interface presents different workspaces for staff and patients. Each role sees the actions available to it.',
       'The Express API manages visits and related records in PostgreSQL. A booking reserves a time slot, and a cancellation frees it.',
       'A staff member can check in an appointment and finish the visit. The broader application also handles notifications and audit history.'
     ],
-    tryIt: 'Book a free slot, then select it again. Check in and complete the visit, or cancel a booking to make the same slot available again.',
-    scope: 'A fictional schedule runs entirely in your browser. It has no access to patient records, clinical systems or real appointments.'
+    tryIt: 'Choose a room and day, select a free time, then book it. Switch rooms and return to see the booking. Check in and complete the visit, or cancel before check-in to release the time.',
+    scope: 'Fictional appointments and visit IDs stay in this browser until you close the demo. No real clinic or patient records are connected.'
   },
   {
     id: 'water', group: 1, title: 'Water Turbidity Monitor', tech: 'Arduino · ThingSpeak · Blynk', linkedin: true,
-    summary: 'Track changes in water clarity on a local display and compare them with the most recent remote reading.',
+    summary: 'Change a water sample’s cloudiness, disconnect the simulated sensor link and compare local readings with the last cloud update.',
     purpose: 'Our team built a monitor for suspended particles in water. I worked on connecting the turbidity sensor to the Arduino and making the measurements visible locally and remotely.',
     steps: [
       'Particles change the amount of light reaching the sensor. The Arduino converts the analog output to a digital reading.',
       'The local LCD shows the latest measurement. The IoT connection makes readings available through ThingSpeak and Blynk.',
       'The demo separates the local reading from the transmitted one so you can see the effect of a lost connection.'
     ],
-    tryIt: 'Disconnect the simulated link and increase the cloudiness. The local reading changes while the remote value stays fixed. Reconnect to send the latest sample.',
-    scope: 'The preview uses a relative 0–100 scale. These are simulated readings, without calibration in physical units. Water clarity alone cannot establish drinking safety.'
+    tryIt: 'Start sampling to see small variations. Disconnect the link, change the cloudiness and compare the two traces. Reconnect to send the latest reading.',
+    scope: 'The sensor and cloud connection are simulated. The 0–100 scale is relative and uncalibrated. This demo cannot determine whether water is safe to drink.'
   },
   {
     id: 'vacuum', group: 1, title: 'Smart Vacuum Cleaner', tech: 'Arduino Uno · Motor control · Robotics', linkedin: true,

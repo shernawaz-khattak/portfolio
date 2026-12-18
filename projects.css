@@ -363,3 +363,66 @@ html:has(#work-dialog[open]) { overflow:hidden }
   #work-dialog.vac-driving #work-body { padding-top:.45rem }
   #work-dialog .vac-pad [data-drive] { min-height:2.8rem }
 }
+
+/* Interactive project instruments */
+.lab-extra:empty,#work-dialog .lab-inputs [hidden]{display:none}
+.instrument {grid-template-columns:minmax(0,1.95fr) minmax(13rem,1fr);gap:clamp(1rem,2vw,1.65rem)}
+.instrument .work-art{isolation:isolate;position:relative}
+.instrument .lab-result{padding:.7rem .95rem;font-size:.92rem;line-height:1.5}
+.instrument .is-alert{background:#fff1e0;color:#733817}
+.lab-extra{display:grid;gap:.8rem;margin-top:.8rem;color:var(--ink)}
+.lab-pair,.clinic-room,.appointments header,.clinic-log p,.lab-chart>div,.leg-list p{
+ display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+}
+.lab-pair{align-items:stretch}
+.lab-pair p{flex:1;padding:.54rem .75rem;border:1px solid #d6e3e0;border-radius:.45rem;font-size:.82rem;color:var(--soft)}
+.lab-pair strong {display:block;color:#133b3a;font-size:.97rem}
+.lab-chart,.clinic-log,.leg-list{background:#f7faf9;border:1px solid #dfe9e5;border-radius:.5rem;padding:.65rem .86rem;font-size:.86rem}
+.lab-chart>div span{font-size:.83rem;color:#2e655c;font-weight:650}
+.lab-water .lab-chart>div span {background:linear-gradient(90deg,#086856 41%,#a95c15 41%);background-clip:text;color:transparent}
+.lab-chart svg{display:block;width:100%;max-height:8rem}
+.signal-chart svg{max-height:6.1rem}
+.lab-chart+ .signal-chart{margin-top:-.3rem}
+.lab-radar .radial-sweep,.board-radar .radial-sweep{transform-origin:100px 100px;animation:sweep-receiver 3.6s linear infinite}
+.board-tank .flow {animation:tank-flow .6s linear infinite}
+@keyframes sweep-receiver {to{transform:rotate(360deg)}}
+@keyframes tank-flow {to{stroke-dashoffset:-24}}
+@media(prefers-reduced-motion:reduce){.work-art .radial-sweep,.work-art .flow{animation:none}}
+.street-tiles{position:absolute;inset:0;overflow:hidden;background:#ecebe2;z-index:-1}
+.street-tiles img{position:absolute;width:calc(37.64706% + .6px);height:calc(75.29412% + .6px);max-width:none}
+.map-credit{font-size:.72rem;color:var(--soft);text-align:right;line-height:1.45;background:#f4f6f3;padding:.25rem .5rem}
+.map-credit a{color:#245b57}
+.leg-list p,.clinic-log p{border-top:1px solid #dfebe6;padding-top:.36rem;margin-top:.36rem;flex-wrap:wrap}
+.clinic-log p span{color:#155f58;font-weight:600}
+#work-dialog .map-retry{color:#14594b;text-decoration:underline;font-size:.88rem}
+.lab-hospital .work-art {aspect-ratio:auto;background:#e8eff5;display:block}
+.appointments header {padding:.72rem .95rem;background:#0a3856;color:#fff;font-size:1rem}
+.appointments header span,.clinic-room{font-size:.86rem}
+.clinic-room{padding:.68rem .95rem;color:#233e4c}
+.clinic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.44rem;padding:0 .88rem}
+#work-dialog .clinic-grid button{background:white;color:#12354a;border:1px solid #d2dfe5;padding:.58rem .15rem;border-radius:.46rem;font-size:.99rem}
+#work-dialog .clinic-grid button:hover{background:#fcfffc;border-color:#2a9585}
+#work-dialog .clinic-grid button[aria-pressed=true]{background:#f4fffc;box-shadow:inset 0 0 0 1px #128673;border-color:#128673}
+.clinic-grid button span{display:block;font-size:.8rem;font-weight:600}
+.clinic-free{color:#146755;font-weight:600}
+@media(max-width:44rem){
+ .instrument{grid-template-columns:minmax(0,1fr);gap:.85rem}
+ .instrument>div:first-child{display:contents}
+ .instrument .lab-result,.instrument .map-credit{margin-top:-.86rem}
+ .instrument .lab-extra{order:3;margin:0}
+ .instrument .lab-inputs{gap:.55rem}
+ .instrument .lab-inputs select{min-height:2.75rem}
+ .instrument .lab-result{font-size:.86rem}
+ .appointments header,.clinic-room {padding:.6rem .65rem}
+ .clinic-grid{padding:0 .55rem;gap:.31rem}
+ .clinic-grid button span{font-size:clamp(.68rem,2.94vw,.78rem)}
+}
+@media(max-width:24rem){
+ .appointments header{font-size:.83rem}
+ .appointments header span,.clinic-room{font-size:.73rem}
+ .lab-pair p {padding:.4rem .5rem}
+ .lab-pair strong{font-size:.85rem}
+}
+
+#work-dialog .street-link{font-size:.88rem;color:#155a50;font-weight:600;text-underline-offset:3px;justify-self:center}
+.lab-hospital .appointments { width:100% }
