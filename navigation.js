@@ -1,67 +1,70 @@
 const siteHeader = document.querySelector('.site-header');
 const homeLink = document.querySelector('.home-link');
-const menu = document.querySelector('.certificate-menu');
-const toggle = document.querySelector('#cert-toggle');
-const links = document.querySelector('#cert-links');
-const gallery = document.querySelector('#credentials');
-
-function showMenu(open) {
-  toggle.setAttribute('aria-expanded', String(open));
-  links.hidden = !open;
-}
-
-let openedByHover = false;
-menu.addEventListener('pointerenter', event => {
-  if (event.pointerType === 'mouse' && links.hidden) {
-    openedByHover = true;
-    showMenu(true);
-  }
-});
-menu.addEventListener('pointerleave', event => {
-  if (event.pointerType === 'mouse' && !links.contains(document.activeElement)) {
-    openedByHover = false;
-    showMenu(false);
-  }
-});
-toggle.addEventListener('click', () => {
-  showMenu(openedByHover || links.hidden);
-  openedByHover = false;
-});
-toggle.addEventListener('keydown', event => {
-  if (event.key === 'ArrowDown') {
-    event.preventDefault();
-    showMenu(true);
-    links.querySelector('a').focus();
-  }
-});
-document.addEventListener('keydown', event => {
-  if (!links.hidden && event.key === 'Escape') {
-    showMenu(false);
-    toggle.focus({ preventScroll: true });
-  }
-});
-document.addEventListener('click', event => {
-  if (!menu.contains(event.target) || links.contains(event.target)) {
-    openedByHover = false;
-    showMenu(false);
-  }
-});
-menu.addEventListener('focusout', event => {
-  if (!menu.contains(event.relatedTarget)) showMenu(false);
-});
-
+const certButton = document.querySelector('#cert-toggle');
 const projectLink = document.querySelector('.project-link');
+const gallery = document.querySelector('#credentials');
 const workSection = document.querySelector('#projects');
-function updateHeader() {
-  const onHome = gallery.getBoundingClientRect().top > siteHeader.offsetHeight + 20;
-  siteHeader.classList.toggle('over-photo', window.scrollY < 12);
-  const inProjects = workSection.getBoundingClientRect().top <= siteHeader.offsetHeight + 32;
-  const active = inProjects ? projectLink : onHome ? homeLink : toggle;
-  for (const link of [homeLink, toggle, projectLink]) {
-    if (link === active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+
+const menus = [...document.querySelectorAll('.primary [aria-controls]')].map(toggle=>({
+  toggle, parent:toggle.parentElement, panel:document.getElementById(toggle.getAttribute('aria-controls')),
+  hovered:false
+}));
+function setMenu(item,open){
+  item.panel.hidden=!open;
+  item.toggle.setAttribute('aria-expanded',String(open));
+  if(!open)item.hovered=false;
+}
+function closeOthers(except){
+  for(const m of menus)if(m!==except)setMenu(m,false);
+}
+for(const m of menus){
+  const {parent,toggle,panel}=m;
+  parent.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse'||!panel.hidden)return;
+    closeOthers(m);
+    m.hovered=true;
+    setMenu(m,true);
+  });
+  parent.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse'&&!panel.contains(document.activeElement))setMenu(m,false);
+  });
+  toggle.addEventListener('click',()=>{
+    closeOthers(m);
+    setMenu(m,m.hovered||panel.hidden);
+    m.hovered=false;
+  });
+  parent.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    e.preventDefault();
+    closeOthers(m);
+    setMenu(m,true);
+    const options=[...panel.querySelectorAll('a')];
+    const i=options.indexOf(document.activeElement);
+    const next=e.key==='ArrowDown'?i+1:i<0?options.length-1:i-1;
+    options[(next+options.length)%options.length]?.focus();
+  });
+  parent.addEventListener('focusout',e=>{
+    if(!parent.contains(e.relatedTarget))setMenu(m,false);
+  });
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const active=menus.find(m=>!m.panel.hidden);
+  if(active){setMenu(active,false);active.toggle.focus({preventScroll:true})}
+});
+document.addEventListener('click',e=>{
+  closeOthers(menus.find(m=>m.toggle.contains(e.target)));
+});
+function updateHeader(){
+  const cut=siteHeader.offsetHeight+24;
+  const active=workSection.getBoundingClientRect().top<=cut?projectLink:
+    gallery.getBoundingClientRect().top<=cut?certButton:homeLink;
+  siteHeader.classList.toggle('over-photo',window.scrollY<12);
+  for(const el of [homeLink,certButton,projectLink]){
+    if(el===active)el.setAttribute('aria-current','location');
+    else el.removeAttribute('aria-current');
   }
 }
 updateHeader();
-window.addEventListener('scroll', updateHeader, { passive: true });
-window.addEventListener('resize', updateHeader);
+window.addEventListener('scroll',updateHeader,{passive:true});
+window.addEventListener('resize',updateHeader);

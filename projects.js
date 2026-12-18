@@ -60,8 +60,8 @@ const catalogue = [
       'The server connects the report to the tag. Contact details remain inside the signed-in workspace.',
       'A coordinator can review the report, record follow-up attempts and mark the case resolved. Guardians can replace lost tags.'
     ],
-    tryIt: 'Choose a fictional landmark and preview the guardian update. To try both languages, open the hosted fictional tag and switch between English and Urdu.',
-    scope: 'The local preview sends no messages and collects no location or contact details. Use fictional details in the hosted preview.',
+    tryIt: 'Scan the QR code with your phone or open the finder demo. Choose English or Urdu, try the sample location and send a test report with fictional details.',
+    scope: 'This is the Raabta app’s fictional tag. Sample reports stay in the preview. Use the sample location and leave personal contact details blank.',
     external: 'https://raabta-qr.vercel.app/#finder-preview'
   },
   {
@@ -90,15 +90,15 @@ const catalogue = [
   },
   {
     id: 'vacuum', group: 1, title: 'Smart Vacuum Cleaner', tech: 'Embedded control · Motors · Sensors', linkedin: true,
-    summary: 'Watch a virtual cleaner navigate around furniture and compare floor coverage with the suction motor on or off.',
+    summary: 'Place dust around a furnished room, move the stool and watch the cleaner plan a route around obstacles.',
     purpose: 'I integrated a suction motor, control electronics and a compact filtration chamber in an embedded vacuum prototype. The design brings motor control and obstacle detection together.',
     steps: [
       'The controller reads the obstacle sensor before moving. A blocked direction calls for a change of course.',
       'The suction motor creates airflow that carries loose dust into the collection chamber, where the filter traps particles.',
-      'The browser separates steering from suction. A route through free cells models movement, and the motor state determines whether a cell gets cleaned.'
+      'In the interactive model, the cleaner plans a path to the nearest reachable dust patch. It leaves clearance around furniture, turns before moving, and recalculates the path when the stool moves.'
     ],
-    tryIt: 'Start the cleaner and turn suction off for a few steps. The position changes, but the cleaned count stays fixed. Turn suction back on and watch the next pass.',
-    scope: 'The floor plan and route are illustrative. The model counts cells, without estimating physical airflow, battery life or cleaning efficiency.'
+    tryIt: 'Start the cleaner, then move the stool to change its path. Switch suction off to watch the cleaner move without collecting dust. Tap an empty spot on the floor to add another patch.',
+    scope: 'This interactive simulation illustrates the prototype’s obstacle detection and suction controls. The room, route and pickup counts are simulated.'
   },
   {
     id: 'dual', group: 1, title: 'Light & Temperature Controller', tech: 'Proteus · LM358 · 74HC08',
@@ -156,8 +156,14 @@ const body = $('#work-body'), labs = window.projectDemos;
 const play = '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M3 2.8q0-1.6 1.5-.8l9 5.1q1.5.9 0 1.8l-9 5.1q-1.5.8-1.5-.8z"/></svg>';
 const doc = '<svg viewBox="0 0 20 20" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6M7 14h5"/></svg>';
 const esc = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
-const modeLink = (p,mode,label,icon) => `<a class="work-${mode}" href="#${mode}-${p.id}" aria-label="${label} for ${esc(p.title)}" aria-haspopup="dialog">${icon}${label}</a>`;
-filter.innerHTML = groups.map((label,i)=>`<button type="button" data-filter="${i}" aria-pressed="${!i}">${esc(label)} <span>${catalogue.filter(p=>!i || i===p.group).length}</span></button>`).join('');
+const modeLink = (p,mode,label,icon) => mode==='demo' && p.external
+  ? `<a class="work-demo" href="${p.external}" target="_blank" rel="noopener" aria-label="Live demo for ${esc(p.title)}">${play}Live demo ↗</a>`
+  : `<a class="work-${mode}" href="#${mode}-${p.id}" aria-label="${label} for ${esc(p.title)}" aria-haspopup="dialog">${icon}${label}</a>`;
+const categoryHashes=['#projects','#projects-embedded','#projects-algorithms','#projects-software'];
+const projectMenu=$('#project-links');
+const projectCounts=groups.map((_,i)=>catalogue.filter(p=>!i||p.group===i).length);
+projectMenu.innerHTML=groups.map((label,i)=>`<a href="${categoryHashes[i]}">${esc(label)} <span>${projectCounts[i]}</span></a>`).join('');
+filter.innerHTML = groups.map((label,i)=>`<button type="button" data-filter="${i}" aria-pressed="${!i}">${esc(label)} <span>${projectCounts[i]}</span></button>`).join('');
 grid.innerHTML = catalogue.map(p=>`
   <article class="work-card" data-group="${p.group}">
     <div class="work-art board-${p.id}" aria-hidden="true" data-poster="${p.id}"></div>
@@ -169,12 +175,34 @@ grid.innerHTML = catalogue.map(p=>`
     </div>
   </article>`).join('');
 for (const art of grid.querySelectorAll('[data-poster]')) labs.poster(art.dataset.poster,art);
+function setCategory(group){
+  $('#project-heading').textContent=group?groups[group]:'Projects';
+  for(const el of filter.children)el.setAttribute('aria-pressed',String(Number(el.dataset.filter)===group));
+  for(const [i,link] of Array.from(projectMenu.children).entries()){
+    if(i===group)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+  for(const card of grid.children)card.hidden=group!==0 && Number(card.dataset.group)!==group;
+}
+setCategory(0);
+function selectSection(group){
+  if(location.hash!==categoryHashes[group])history.pushState(null,'',categoryHashes[group]);
+  setCategory(group);
+  $('#projects').scrollIntoView({behavior:'instant'});
+}
 filter.addEventListener('click',e=>{
   const button=e.target.closest('[data-filter]');
-  if(!button) return;
-  const group=Number(button.dataset.filter);
-  for(const el of filter.children) el.setAttribute('aria-pressed',String(el===button));
-  for(const card of grid.children) card.hidden=group!==0 && Number(card.dataset.group)!==group;
+  if(button)selectSection(Number(button.dataset.filter));
+});
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a');
+  if(!link || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.button!==0)return;
+  const group=categoryHashes.indexOf(link.getAttribute('href'));
+  if(group<0)return;
+  e.preventDefault();
+  selectSection(group);
+  $('#project-heading').setAttribute('tabindex','-1');
+  $('#project-heading').focus({preventScroll:true});
 });
 function documentation(p) {
   return `<div class="work-doc">
@@ -182,9 +210,9 @@ function documentation(p) {
     <h3>How it works</h3><ol>${p.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
     <div class="work-try"><h3>Try it yourself</h3><p>${esc(p.tryIt)}</p></div>
     <h3>Demo scope</h3><p>${esc(p.scope)}</p>
-    <div class="doc-links"><button type="button" class="work-demo" data-screen="demo">${play}Run demo</button>
+    <div class="doc-links">${p.external?`<a class="work-demo" href="${p.external}" target="_blank" rel="noopener">${play}Open finder demo ↗</a>`:`<button type="button" class="work-demo" data-screen="demo">${play}Run demo</button>`}
     ${p.linkedin?'<a href="https://www.linkedin.com/in/sher-nawaz-khattak-12a783335/details/projects/" target="_blank" rel="noopener">LinkedIn projects ↗</a>':''}
-    ${p.external?`<a href="${p.external}" target="_blank" rel="noopener">Hosted preview ↗</a>`:''}</div>
+    ${p.external?'<a href="https://raabta-qr.vercel.app/" target="_blank" rel="noopener">Open Raabta ↗</a>':''}</div>
     </div>`;
 }
 // Keep both views for the lifetime of one open project. Closing it releases
@@ -211,7 +239,7 @@ function show(p,mode){
   guidePanel.hidden=!reading;
   if(!reading && !demo) demo=labs.mount(p,demoPanel);
   demo?.setPaused(reading);
-  if(reading && demo){
+  if(reading && demo && !p.external){
     const action=guidePanel.querySelector('[data-screen="demo"]');
     action.lastChild.textContent='Return to demo';
   }
@@ -228,11 +256,18 @@ function route(){
   if(p){
     if(!modal.open && !trigger) $('#projects').scrollIntoView({behavior:'instant'});
     show(p,m[1]);
-  }else if(modal.open)modal.close();
+  }else{
+    if(modal.open)modal.close();
+    const category=categoryHashes.indexOf(location.hash);
+    if(category>=0){
+      setCategory(category);
+      if(!trigger && category>0)$('#projects').scrollIntoView({behavior:'instant'});
+    }
+  }
 }
 grid.addEventListener('click',e=>{
   const link=e.target.closest('a');
-  if(!link || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button!==0)return;
+  if(!link || link.target==='_blank' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button!==0)return;
   e.preventDefault();
   trigger=link;
   history.pushState({projectDialog:true},'',link.hash);

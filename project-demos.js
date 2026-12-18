@@ -102,20 +102,20 @@ models.radar={
       status:`Echo after ${delay} μs. ${s.speed===0?'Stationary target':s.speed>0?'Approaching target':'Receding target'} · ${freq}.`};
   }
 };
-models.raabta={
-  initial:()=>({landmark:0,preview:false}),
-  controls:[select('landmark','Sample landmark',[[0,'Campus gate'],[1,'Library entrance'],[2,'Reception desk']]),button('preview','Preview guardian update')],
-  action(s,k){s.preview=k==='preview'},
-  render(s){
-    const place=['Campus gate','Library entrance','Reception desk'][s.landmark];
-    return {art:rect(44,20,95,160,deep,pale,15)+rect(53,38,77,123,'#215156','none',5)+line(80,29,103,29,dim,3)+
-      path('M92 106Q60 75 77 61A21 21 0 0 1 107 61Q124 75 92 106Z',mint,1,mint)+dot(92,73,8,deep)+line(68,126,116,126,pale,3)+line(78,137,106,137,dim,3)+
-      line(151,101,208,101,gold,2,'4 6')+path('M200 94l9 7-9 7',gold,2)+
-      rect(223,48,150,103,'#163f48',dim,12)+dot(248,73,9,s.preview?mint:gold)+txt(266,78,s.preview?'UPDATE':'FINDER',white,12,'start')+
-      txt(298,109,place,white,15)+txt(298,133,s.preview?'Preview ready':'Sample tag',pale,12),
-      status:s.preview?`Guardian preview — A finder shared “${place}” as the meeting point. No message was sent.`:'Choose a fictional meeting point to see the guardian’s view.'};
-  }
-};
+// The QR code encodes the public fictional tag, never a guardian account.
+function tagCard(element){
+  element.innerHTML=`<div class="qr-tile"><img src="raabta-tag.svg" alt="Raabta sample QR tag">
+    <div><strong>Raabta</strong><span>QR safety tag</span><small>Scan to try · English / <span lang="ur" dir="rtl">اردو</span></small></div></div>`;
+}
+function tagDemo(p,el){
+  el.innerHTML=`<div class="tag-demo">
+    <img src="raabta-tag.svg" alt="Scan to open Raabta’s fictional finder tag">
+    <div><h3>Try the Raabta finder form</h3><p>Scan this code with your phone or open the live app. Switch between English and Urdu and try a sample report.</p>
+    <a class="work-demo" href="${p.external}" target="_blank" rel="noopener">Open finder demo ↗</a>
+    <a href="https://raabta-qr.vercel.app/" target="_blank" rel="noopener">Open Raabta ↗</a></div>
+    </div><p class="lab-note">${p.scope}</p>`;
+  return {dispose(){},setPaused(){}};
+}
 const slots=['09:00','09:30','10:00','10:30','11:00','11:30'];
 models.hospital={
   initial:()=>({slot:1,states:[1,0,2,1,0,0]}),
@@ -144,40 +144,6 @@ models.water={
       rect(214,32,148,76,deep,dim,10)+txt(288,55,'LOCAL DISPLAY',pale,12)+txt(288,87,s.cloud+' / 100',mint,23)+
       dot(225,143,5,s.online?mint:peach)+txt(239,148,'Remote   '+s.remote+' / 100',white,15,'start'),
       labels:{connect:s.online?'Disconnect link':'Reconnect link'},status:`Local ${s.cloud}/100 · Remote ${s.remote}/100. ${s.online?'Latest reading transmitted.':'Offline. The remote display holds the last sample.'}`};
-  }
-};
-
-// A repeatable, obstacle-aware traversal. Backtrack when all adjacent cells have been visited.
-const walls=[13,14,23,24,37,38,47,48,51,52],trail=[],visited=new Set();
-function visit(n){
-  trail.push(n); visited.add(n);
-  for(const next of [n+1,n+10,n-1,n-10]){
-    if(next<0||next>=60||Math.abs(next%10-n%10)>1||walls.includes(next)||visited.has(next))continue;
-    visit(next);trail.push(n);
-  }
-}
-visit(0);
-models.vacuum={
-  initial:()=>({index:0,clean:new Set(),running:false,suction:true}),
-  cover:{index:20,clean:new Set(trail.slice(0,20))},
-  controls:[button('run','Start cleaner'),button('suction','Turn suction off'),button('step','Step forward')],
-  action(s,k){
-    if(k==='run')s.running=!s.running;
-    if(k==='suction')s.suction=!s.suction;
-    if(k==='step'||k==='tick'){
-      if(s.suction)s.clean.add(trail[s.index]);
-      s.index=(s.index+1)%trail.length;
-      if(s.clean.size===visited.size)s.running=false;
-    }
-  },
-  render(s){
-    const x=i=>26+i%10*25,y=i=>25+Math.floor(i/10)*25,bot=trail[s.index],done=s.clean.size===visited.size;
-    const floor=times(60,i=>rect(x(i),y(i),23,23,walls.includes(i)?'#56747b':s.clean.has(i)?'#287966':'#143740','none',3)+
-      (!walls.includes(i)&&!s.clean.has(i)?dot(x(i)+11,y(i)+11,1.6,gold):''));
-    return {art:rect(20,19,260,160,deep,dim,7)+floor+dot(x(bot)+11,y(bot)+11,13,white,deep,2)+dot(x(bot)+11,y(bot)+11,7,deep)+dot(x(bot)+11,y(bot)+11,3,s.suction?mint:peach)+
-      txt(337,67,2*s.clean.size+'%',mint,25)+txt(337,85,'CLEANED',pale,11)+line(301,101,372,101,dim,1)+txt(337,128,'SUCTION',pale,11)+txt(337,149,s.suction?'ON':'OFF',white,16),
-      labels:{run:s.running?'Pause cleaner':'Start cleaner',suction:s.suction?'Turn suction off':'Turn suction on'},disabled:{run:done,step:done||s.running},
-      status:`${s.clean.size} of 50 open cells cleaned. ${done?'Pass complete. Reset to try again.':s.running?'Moving.':'Paused.'} Grey blocks represent furniture.`};
   }
 };
 
@@ -339,6 +305,8 @@ function visionBoard(el){
   return {draw,load,dispose(){source=null;free()}};
 }
 function poster(id,element){
+  if(id==='raabta')return tagCard(element);
+  if(id==='vacuum')return window.vacuumRoom.poster(element);
   const model=models[id],s=Object.assign(model.initial(),model.cover);
   if(id==='vision'){visionBoard(element).draw(s);return}
   element.innerHTML=board(model.render(s).art);
@@ -350,6 +318,8 @@ function controlMarkup(c){
   return `<button type="button" data-key="${c.key}">${c.label}</button>`;
 }
 function mount(p,el){
+  if(p.id==='raabta')return tagDemo(p,el);
+  if(p.id==='vacuum')return window.vacuumRoom.mount(p,el);
   const model=models[p.id];
   let s=model.initial(),timer=null,paused=false;
   el.innerHTML=`<div class="lab">

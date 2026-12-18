@@ -145,3 +145,71 @@ html:has(#work-dialog[open]) { overflow:hidden }
 }
 
 .lab .board-vision { touch-action:pan-y; cursor:ew-resize; user-select:none }
+
+/* A separate disclosure button keeps the main Projects link usable on touch screens. */
+.primary .project-menu { display:flex; flex-wrap:nowrap; align-items:stretch; position:relative; gap:0 }
+#project-toggle { justify-content:center; min-width:1.7rem }
+#project-toggle .chevron { margin-inline:.35rem .16rem }
+#project-links {
+  position:absolute; right:0; top:calc(100% - .35rem); padding:.5rem;
+  width:min(19rem,91vw); max-height:calc(100dvh - var(--header-height) - 1rem);
+  overflow:auto; background:#fff; color:var(--ink); border:1px solid #cbd6cf;
+  box-shadow:0 12px 36px #071a212e; border-radius:.55rem;
+}
+#project-links a {
+  display:flex; gap:1rem; align-items:center; justify-content:space-between; text-decoration:none;
+  font-weight:550; font-size:.97rem; padding:.72rem .95rem; border-radius:.28rem;
+}
+#project-links a:first-child { border-bottom:1px solid var(--rule); border-radius:0; font-weight:700; margin-bottom:.25rem }
+#project-links a[aria-current] { color:#1e584a; background:#edf4f0; font-weight:700 }
+#project-links a:hover, #project-links a:focus-visible { background:#e3eee8; outline-offset:-3px }
+#project-links span { font-size:.86rem; color:#50716a; font-variant-numeric:tabular-nums }
+#project-heading[tabindex="-1"]:focus { outline:none }
+.qr-tile {
+  display:flex; align-items:center; width:100%; gap:6%; padding:6%; container-type:inline-size;
+}
+.qr-tile img { width:43%; border-radius:5%; display:block }
+.qr-tile strong { display:block; font:400 12cqw/1.06 "Instrument Serif",serif; letter-spacing:-.02em; color:#fcf6e6 }
+.qr-tile div>span { color:#cef2e5; font-size:5cqw; font-weight:500 }
+.qr-tile small { display:block; font-size:3.75cqw; margin-top:3cqw; color:#ffdc9a }
+.qr-tile [lang] { font-size:1.13em }
+.tag-demo { display:flex; gap:1.5rem; align-items:center }
+.tag-demo img { width:min(38%,14rem); border:1px solid #cddbd3; border-radius:.55rem }
+.tag-demo p { margin:.7rem 0 1rem; color:var(--soft) }
+.tag-demo a, .doc-links a { margin-right:1rem }
+#work-dialog a.work-demo { text-decoration:none; margin-block:.3rem }
+.vac-caption,.vac-readout,.vac-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem }
+.vac-caption { margin-bottom:.65rem; justify-content:space-between }
+#work-dialog .vac-caption button { font-size:.92rem; color:#28554f; text-decoration:underline; text-underline-offset:.22rem; padding:.2rem }
+.vac-floor { border-radius:.5rem .5rem 0 0; overflow:hidden; cursor:crosshair }
+.vac-floor canvas { touch-action:manipulation }
+.vac-readout { background:#eef4ef; min-height:3rem; padding:.7rem 1rem; color:#1b4943; border-radius:0 0 .5rem .5rem; font-size:.91rem }
+.vac-state { font-weight:600 }
+.vac-readout progress { flex:1; height:.7rem; width:0; min-width:2.5rem; accent-color:#25775f; margin-inline:.4rem }
+.vac-controls { margin:1rem 0 .7rem }
+#work-dialog .vac-controls button { padding:.58rem .91rem; min-height:2.65rem; border:1px solid #b6cac1; border-radius:.35rem; background:#eff5f0; font-size:.9rem; font-weight:600; color:#184a41 }
+#work-dialog .vac-controls button:first-child { background:#133e3c; color:white; border-color:#133e3c }
+#work-dialog .vac-controls button:hover:enabled { background:#246253; color:white }
+#work-dialog .vac-controls button:disabled { opacity:.55; cursor:default }
+.vac-tip { color:var(--soft); font-size:.93rem }
+.vac-sim .lab-note { margin-top:1rem; padding-top:.75rem }
+@media(max-width:50rem){
+ .primary .project-menu{position:static}
+ #project-links{right:4.5vw}
+}
+@media(max-width:40rem){
+ .tag-demo { flex-direction:column; gap:.88rem; align-items:start }
+ .tag-demo img { width:10.5rem; align-self:center }
+ .vac-controls { display:grid; grid-template-columns:1fr 1fr; gap:.45rem }
+ #work-dialog .vac-controls button { padding:.4rem .26rem; font-size:.87rem }
+ #work-dialog .vac-controls button:last-child { grid-column:1/-1 }
+ .vac-readout { padding:.6rem; font-size:.8rem; gap:.25rem }
+ .vac-readout progress { min-width:1.4rem; margin-inline:.17rem }
+}
+@media(max-width:24rem){
+ .primary { gap:clamp(.35rem,2.7vw,.75rem) }
+ #project-toggle { min-width:1.3rem }
+ .primary .project-link,.primary button,.primary .home-link { font-size:clamp(.77rem,3.85vw,.92rem) }
+ .monogram { font-size:1.56rem }
+}
+
