@@ -1,0 +1,240 @@
+// The portfolio catalogue. Each id selects a matching browser demo in project-demos.js.
+(() => {
+'use strict';
+const groups = ['All projects', 'Embedded & IoT', 'Algorithms & signals', 'Software & networks'];
+const catalogue = [
+  {
+    id: 'tank', group: 1, title: 'Hostel Tank Monitor', tech: 'ESP32 · React · Node.js · SQLite',
+    summary: 'A dashboard for spotting low water levels and catching a pump that keeps running after a stop command.',
+    purpose: 'A hostel warden needs to know how much water is left during peak use. I built a dashboard with separate inputs for a tank simulator and ESP32 sensor readings.',
+    steps: [
+      'An ultrasonic sensor measures the gap above the water. The ESP32 sends readings to an Express server, which stores measurements and events in SQLite.',
+      'The automatic controller starts filling at 25% and stops at 85%. Between those levels it remembers the last command, preventing rapid switching.',
+      'The dashboard compares the command with pump feedback. A pump that keeps running after a stop request triggers an alert.'
+    ],
+    tryIt: 'Start at 20% and advance five minutes. With 40 L/min coming in and 12 L/min going out, the 1,000 L tank gains 140 L. Try a stuck pump near the upper limit.',
+    scope: 'This simulation uses a virtual tank and pump. The hardware path is for telemetry, and the physical installation is pending.'
+  },
+  {
+    id: 'route', group: 2, title: 'Peshawar Emergency Route Planner', tech: 'C++ · Graphs · Dijkstra’s algorithm', linkedin: true,
+    summary: 'Find the quickest route through a sample road network and see what happens when a road closes.',
+    purpose: 'I built a C++ console planner that can load a 12-location Peshawar map or accept a custom network. It reports the route, total travel time and distances from the starting point.',
+    steps: [
+      'Each intersection is a node. Each two-way road has one travel time and a shared closure flag for both directions.',
+      'Dijkstra’s algorithm visits the nearest unsettled location first. A priority queue keeps track of which one to try next.',
+      'The planner skips closed roads and follows predecessor links back from the destination. If no path remains, it reports the destination as unreachable.'
+    ],
+    tryIt: 'Close the highlighted road and compare the minutes and stops. Select Warsak Road, then close its only connection to Dalazak Road to test an unreachable destination.',
+    scope: 'The simulation uses 12 locations, 19 roads and fictional travel times. Do not use it for navigation or emergency dispatch.'
+  },
+  {
+    id: 'vision', group: 2, title: 'Real-Time Edge Detection', tech: 'C++ · OpenCV · CMake', linkedin: true,
+    summary: 'Compare a photograph with its edges and see which outlines survive as the threshold changes.',
+    purpose: 'I explored Sobel, Prewitt and Canny edge detection on still images and camera frames. The C++ webcam application shows the original frame and its Canny edges side by side.',
+    steps: [
+      'The camera module captures a frame. The image processor converts its colour channels into a grayscale brightness map.',
+      'Sobel and Prewitt compare neighbouring pixels to measure changes in brightness. Canny thins broad responses and keeps weaker edges connected to strong ones.',
+      'The display module pairs the source with the processed result. The webcam version uses lower and upper Canny thresholds of 100 and 200.'
+    ],
+    tryIt: 'Use the campus photo or choose an image from your device. Move the divider, compare the three methods and increase the threshold to remove faint texture.',
+    scope: 'The browser runs a compact JavaScript implementation on a resized image. Files stay on your device. Results can differ slightly from OpenCV.'
+  },
+  {
+    id: 'radar', group: 2, title: 'Radar & Signal Processing', tech: 'MATLAB · Fourier analysis',
+    summary: 'Explore how target distance changes echo timing and how motion shifts the received frequency.',
+    purpose: 'I paired seven MATLAB experiments with an interactive radar display. The experiments cover signal generation and operations, convolution, Fourier series, sampling, and the spectra of continuous and discrete signals.',
+    steps: [
+      'The model sends a pulse toward a target. Its echo travels twice the range, so round-trip time equals twice the range divided by wave speed.',
+      'Motion along the line of sight changes the received frequency. The Doppler shift is approximately twice the closing speed divided by wavelength.',
+      'The browser uses a 10 GHz example carrier and a wave speed of 300 million metres per second. Positive speed means the target is approaching.'
+    ],
+    tryIt: 'Set range to 3 km and speed to 15 m/s. Expect a 20 μs delay and a +1,000 Hz shift. Reverse the speed to change the sign without changing the delay.',
+    scope: 'This idealised model illustrates the radar experiment. It omits noise, signal loss and reflections from other objects.'
+  },
+  {
+    id: 'raabta', group: 3, title: 'Raabta QR Safety Tags', tech: 'JavaScript · Node.js · PostgreSQL',
+    summary: 'An English and Urdu finder form helps someone share a meeting point without exposing guardian contact details.',
+    purpose: 'I designed a QR tag workflow for three people with different needs. A finder needs a quick way to report a landmark, a guardian needs an update, and a coordinator needs to follow the case.',
+    steps: [
+      'A printed tag opens a bilingual form with a short assistance note. The finder can report a nearby landmark without creating an account.',
+      'The server connects the report to the tag. Contact details remain inside the signed-in workspace.',
+      'A coordinator can review the report, record follow-up attempts and mark the case resolved. Guardians can replace lost tags.'
+    ],
+    tryIt: 'Choose a fictional landmark and preview the guardian update. To try both languages, open the hosted fictional tag and switch between English and Urdu.',
+    scope: 'The local preview sends no messages and collects no location or contact details. Use fictional details in the hosted preview.',
+    external: 'https://raabta-qr.vercel.app/#finder-preview'
+  },
+  {
+    id: 'hospital', group: 3, title: 'Hospital Management System', tech: 'React · Express · PostgreSQL',
+    summary: 'Follow an appointment from booking through check-in and see how a cancellation releases a time slot.',
+    purpose: 'I worked on a hospital application with separate staff and patient portals. Appointment scheduling, ward activity, lab requests, pharmacy records and billing share a database.',
+    steps: [
+      'The React interface presents different workspaces for staff and patients. Each role sees the actions available to it.',
+      'The Express API manages visits and related records in PostgreSQL. A booking reserves a time slot, and a cancellation frees it.',
+      'A staff member can check in an appointment and finish the visit. The broader application also handles notifications and audit history.'
+    ],
+    tryIt: 'Book a free slot, then select it again. Check in and complete the visit, or cancel a booking to make the same slot available again.',
+    scope: 'A fictional schedule runs entirely in your browser. It has no access to patient records, clinical systems or real appointments.'
+  },
+  {
+    id: 'water', group: 1, title: 'Water Turbidity Monitor', tech: 'Arduino · ThingSpeak · Blynk', linkedin: true,
+    summary: 'Track changes in water clarity on a local display and compare them with the most recent remote reading.',
+    purpose: 'Our team built a monitor for suspended particles in water. I worked on connecting the turbidity sensor to the Arduino and making the measurements visible locally and remotely.',
+    steps: [
+      'Particles change the amount of light reaching the sensor. The Arduino converts the analog output to a digital reading.',
+      'The local LCD shows the latest measurement. The IoT connection makes readings available through ThingSpeak and Blynk.',
+      'The demo separates the local reading from the transmitted one so you can see the effect of a lost connection.'
+    ],
+    tryIt: 'Disconnect the simulated link and increase the cloudiness. The local reading changes while the remote value stays fixed. Reconnect to send the latest sample.',
+    scope: 'The preview uses a relative 0–100 scale. These are simulated readings, without calibration in physical units. Water clarity alone cannot establish drinking safety.'
+  },
+  {
+    id: 'vacuum', group: 1, title: 'Smart Vacuum Cleaner', tech: 'Embedded control · Motors · Sensors', linkedin: true,
+    summary: 'Watch a virtual cleaner navigate around furniture and compare floor coverage with the suction motor on or off.',
+    purpose: 'I integrated a suction motor, control electronics and a compact filtration chamber in an embedded vacuum prototype. The design brings motor control and obstacle detection together.',
+    steps: [
+      'The controller reads the obstacle sensor before moving. A blocked direction calls for a change of course.',
+      'The suction motor creates airflow that carries loose dust into the collection chamber, where the filter traps particles.',
+      'The browser separates steering from suction. A route through free cells models movement, and the motor state determines whether a cell gets cleaned.'
+    ],
+    tryIt: 'Start the cleaner and turn suction off for a few steps. The position changes, but the cleaned count stays fixed. Turn suction back on and watch the next pass.',
+    scope: 'The floor plan and route are illustrative. The model counts cells, without estimating physical airflow, battery life or cleaning efficiency.'
+  },
+  {
+    id: 'dual', group: 1, title: 'Light & Temperature Controller', tech: 'Proteus · LM358 · 74HC08',
+    summary: 'Two sensor channels drive one relay. Test why a high signal on just one input leaves the output off.',
+    purpose: 'I simulated a two-input relay controller in Proteus. It combines a light-dependent resistor and an LM35 temperature sensor with independent reference levels.',
+    steps: [
+      'A voltage divider converts a change in light into a voltage. The LM35 provides the temperature signal.',
+      'Two LM358 comparator stages independently compare the sensor inputs with their references. Each produces a high or low output.',
+      'A 74HC08 AND gate requires both outputs to be high. A transistor then drives the relay coil, switching the indicator.'
+    ],
+    tryIt: 'Raise the light channel above its reference while keeping the temperature low. Then increase the temperature above its reference to energise the relay.',
+    scope: 'This browser model demonstrates the logic with normalised sensor inputs. It omits physical switching delays and component tolerances.'
+  },
+  {
+    id: 'thermal', group: 1, title: 'Temperature-Controlled Switch', tech: 'LM35 · Op-amp · Relay', linkedin: true,
+    summary: 'Adjust a sensor temperature and reference voltage to see the exact point where a relay changes state.',
+    purpose: 'I built a temperature switch around an LM35 sensor and an operational amplifier. A single analog comparison controls the relay without requiring software.',
+    steps: [
+      'The sensor produces a voltage proportional to temperature. In the ideal model, each degree Celsius adds 10 mV.',
+      'The comparator checks this signal against a reference voltage. The browser model treats a reading above the reference as high.',
+      'The output drives a relay that switches the load. Changing the reference moves the switching point.'
+    ],
+    tryIt: 'Set the reference to 300 mV. At 29 °C the sensor produces 290 mV. Raise it to 31 °C to see the relay switch on at 310 mV.',
+    scope: 'This ideal comparison illustrates the original single-sensor circuit. The light and temperature controller is a separate two-input design.'
+  },
+  {
+    id: 'campus', group: 3, title: 'Campus Network Simulation', tech: 'Cisco Packet Tracer · IPv4', linkedin: true,
+    summary: 'Trace a test packet between two departments and see where it stops when a route or a link is missing.',
+    purpose: 'I modelled a campus in Cisco Packet Tracer. Separate departmental networks connect through switches and routers, with static routes between them.',
+    steps: [
+      'Each department has its own subnet, a range of addresses for local devices. A switch forwards traffic within that range.',
+      'When the destination is outside the local subnet, a computer sends the packet to its router. A static route tells the router which neighbour to use.',
+      'A ping tests the round trip. A request can reach its target but still time out if the destination has no return route.'
+    ],
+    tryIt: 'Send a ping with both paths available. Remove only the return route and try again. Then disconnect the link and compare the point of failure.',
+    scope: 'The reduced topology uses fictional hosts and simulated packets. No network traffic leaves this demo.'
+  },
+  {
+    id: 'dns', group: 3, title: 'DNS Resolver & HTTP Proxy', tech: 'Python · Sockets · Threads',
+    summary: 'Follow a web request through a domain filter, an address lookup and two caches with different lifetimes.',
+    purpose: 'I built a Python networking lab to show how a hostname becomes an IPv4 address and how a local HTTP proxy can reuse a response.',
+    steps: [
+      'The resolver checks the blocklist, local records and cached addresses before an external lookup. Successful lookups stay cached for 120 seconds.',
+      'The proxy filters the requested domain before checking its response cache. A saved GET response can be reused for 300 seconds.',
+      'When the response expires, the proxy resolves the address and retrieves a new response. Threads let the original program handle multiple connections.'
+    ],
+    tryIt: 'Send two requests to the same page. The second uses the response cache. Advance 150 seconds, try a new page on the same host, then test the blocked domain.',
+    scope: 'All domains and replies are examples. The demo uses a virtual clock and makes no DNS queries or external HTTP requests.'
+  }
+];
+
+const $ = selector => document.querySelector(selector);
+const grid = $('#work-grid'), filter = $('#work-filter'), modal = $('#work-dialog');
+const body = $('#work-body'), labs = window.projectDemos;
+const play = '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M3 2.8q0-1.6 1.5-.8l9 5.1q1.5.9 0 1.8l-9 5.1q-1.5.8-1.5-.8z"/></svg>';
+const doc = '<svg viewBox="0 0 20 20" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6M7 14h5"/></svg>';
+const esc = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+const modeLink = (p,mode,label,icon) => `<a class="work-${mode}" href="#${mode}-${p.id}" aria-label="${label} for ${esc(p.title)}" aria-haspopup="dialog">${icon}${label}</a>`;
+filter.innerHTML = groups.map((label,i)=>`<button type="button" data-filter="${i}" aria-pressed="${!i}">${esc(label)} <span>${catalogue.filter(p=>!i || i===p.group).length}</span></button>`).join('');
+grid.innerHTML = catalogue.map(p=>`
+  <article class="work-card" data-group="${p.group}">
+    <div class="work-art board-${p.id}" aria-hidden="true" data-poster="${p.id}"></div>
+    <div class="work-copy">
+      <p class="work-tech">${esc(p.tech)}</p>
+      <h3>${esc(p.title)}</h3>
+      <p class="work-summary">${esc(p.summary)}</p>
+      <div class="work-links">${modeLink(p,'demo','Live demo',play)}${modeLink(p,'docs','Documentation',doc)}</div>
+    </div>
+  </article>`).join('');
+for (const art of grid.querySelectorAll('[data-poster]')) labs.poster(art.dataset.poster,art);
+filter.addEventListener('click',e=>{
+  const button=e.target.closest('[data-filter]');
+  if(!button) return;
+  const group=Number(button.dataset.filter);
+  for(const el of filter.children) el.setAttribute('aria-pressed',String(el===button));
+  for(const card of grid.children) card.hidden=group!==0 && Number(card.dataset.group)!==group;
+});
+function documentation(p) {
+  return `<div class="work-doc">
+    <h3>Project overview</h3><p>${esc(p.purpose)}</p>
+    <h3>How it works</h3><ol>${p.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
+    <div class="work-try"><h3>Try it yourself</h3><p>${esc(p.tryIt)}</p></div>
+    <h3>Demo scope</h3><p>${esc(p.scope)}</p>
+    <div class="doc-links"><button type="button" class="work-demo" data-screen="demo">${play}Run demo</button>
+    ${p.linkedin?'<a href="https://www.linkedin.com/in/sher-nawaz-khattak-12a783335/details/projects/" target="_blank" rel="noopener">LinkedIn projects ↗</a>':''}
+    ${p.external?`<a href="${p.external}" target="_blank" rel="noopener">Hosted preview ↗</a>`:''}</div>
+    </div>`;
+}
+let active, cleanup, trigger;
+function clearDemo(){ cleanup?.();cleanup=undefined;body.replaceChildren(); }
+function show(p,mode){
+  clearDemo();
+  active = p;
+  $('#work-title').textContent = p.title;
+  $('#work-stack').textContent = p.tech;
+  for (const button of modal.querySelectorAll('.work-switch button')) button.setAttribute('aria-pressed',String(button.dataset.screen===mode));
+  if(mode==='docs')body.innerHTML=documentation(p);
+  else cleanup=labs.mount(p,body);
+  if(!modal.open) modal.showModal();
+  body.scrollTop=0;
+  modal.scrollTop=0;
+}
+function route(){
+  const m=location.hash.match(/^#(demo|docs)-([a-z]+)$/);
+  const p=m && catalogue.find(item=>item.id===m[2]);
+  if(p){
+    if(!modal.open && !trigger) $('#projects').scrollIntoView({behavior:'instant'});
+    show(p,m[1]);
+  }else if(modal.open)modal.close();
+}
+grid.addEventListener('click',e=>{
+  const link=e.target.closest('a');
+  if(!link || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button!==0)return;
+  e.preventDefault();
+  trigger=link;
+  history.pushState({projectDialog:true},'',link.hash);
+  route();
+});
+modal.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-screen]');
+  if(tab && tab.getAttribute('aria-pressed')!=='true'){
+    history.replaceState(history.state,'',`#${tab.dataset.screen}-${active.id}`);
+    route();
+    if(!tab.isConnected) $('.work-switch [data-screen="demo"]').focus();
+  } else if(e.target.closest('.work-close') || e.target===modal && !inside(e,modal.getBoundingClientRect())) modal.close();
+});
+function inside(e,r){return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom}
+modal.addEventListener('close',()=>{
+  clearDemo();
+  if(/^#(demo|docs)-/.test(location.hash)) {
+    if(trigger && history.state?.projectDialog) history.back();
+    else history.replaceState(null,'','#projects');
+  }
+  trigger?.focus({preventScroll:true});
+  trigger=null;
+});
+window.addEventListener('hashchange',route);
+route();
+})();

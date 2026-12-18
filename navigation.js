@@ -50,13 +50,17 @@ menu.addEventListener('focusout', event => {
   if (!menu.contains(event.relatedTarget)) showMenu(false);
 });
 
+const projectLink = document.querySelector('.project-link');
+const workSection = document.querySelector('#projects');
 function updateHeader() {
   const onHome = gallery.getBoundingClientRect().top > siteHeader.offsetHeight + 20;
   siteHeader.classList.toggle('over-photo', window.scrollY < 12);
-  const active = onHome ? homeLink : toggle;
-  const inactive = onHome ? toggle : homeLink;
-  active.setAttribute('aria-current', 'location');
-  inactive.removeAttribute('aria-current');
+  const inProjects = workSection.getBoundingClientRect().top <= siteHeader.offsetHeight + 32;
+  const active = inProjects ? projectLink : onHome ? homeLink : toggle;
+  for (const link of [homeLink, toggle, projectLink]) {
+    if (link === active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
 }
 updateHeader();
 window.addEventListener('scroll', updateHeader, { passive: true });
