@@ -41,40 +41,40 @@ const catalogue = [
   },
   {
     id: 'radar', group: 2, title: 'Radar & Signal Processing', tech: 'MATLAB · Fourier analysis',
-    summary: 'Track a moving target on a radar sweep. Measure the echo delay and see the Doppler peak shift as the target changes direction.',
+    summary: 'Select one of three radar returns. Track its motion and compare the echo delay and Doppler spectrum as its direction changes.',
     purpose: 'I paired seven MATLAB experiments with an interactive radar display. The experiments cover signal generation and operations, convolution, Fourier series, sampling, and the spectra of continuous and discrete signals.',
     steps: [
       'The model sends a pulse toward a target. Its echo travels twice the range, so round-trip time equals twice the range divided by wave speed.',
       'Motion along the line of sight changes the received frequency. The Doppler shift is approximately twice the closing speed divided by wavelength.',
       'The browser uses a 10 GHz example carrier and a wave speed of 300 million metres per second. Positive speed means the target is approaching.'
     ],
-    tryIt: 'At 3 km and 15 m/s, look for a 20 μs delay and a +1,000 Hz shift. Reverse direction to move the spectral peak to the other side of zero. Track the target to see the range change.',
-    scope: 'One simulated target, with 10 seconds of motion per tick. The sweep is illustrative. The 128-sample spectrum has 50 Hz bins, so its peak can differ slightly from the calculated shift.'
+    tryIt: 'Select T01 and reverse its direction to shift the peak from +1,000 Hz to −1,000 Hz. Select T03 for a stationary return. Change the background clutter to compare the displays.',
+    scope: 'Three simulated tracks move along fixed bearings. Each tick advances 10 seconds. Motion stops at the range limits. Background clutter affects the display only. The plots isolate the selected target and use 50 Hz frequency bins.'
   },
   {
     id: 'raabta', group: 3, title: 'Raabta QR Safety Tags', tech: 'JavaScript · Node.js · PostgreSQL',
-    summary: 'An English and Urdu finder form helps someone share a meeting point without exposing guardian contact details.',
+    summary: 'Scan a bilingual safety tag and follow a sample report from a finder to a coordinator while guardian details stay private.',
     purpose: 'I designed a QR tag workflow for three people with different needs. A finder needs a quick way to report a landmark, a guardian needs an update, and a coordinator needs to follow the case.',
     steps: [
       'A printed tag opens a bilingual form with a short assistance note. The finder can report a nearby landmark without creating an account.',
       'The server connects the report to the tag. Contact details remain inside the signed-in workspace.',
       'A coordinator can review the report, record follow-up attempts and mark the case resolved. Guardians can replace lost tags.'
     ],
-    tryIt: 'Scan the QR code with your phone or open the finder demo. Choose English or Urdu, try the sample location and send a test report with fictional details.',
-    scope: 'This is the Raabta app’s fictional tag. Sample reports stay in the preview. Use the sample location and leave personal contact details blank.',
+    tryIt: 'Open the live finder or scan the tag. For an offline walkthrough, choose Simulation, select a sample landmark and follow the report through review and resolution.',
+    scope: 'The QR code links to the public Raabta finder preview. This simulation uses fictional locations and sends nothing. It has no access to contacts or GPS.',
     external: 'https://raabta-qr.vercel.app/#finder-preview'
   },
   {
     id: 'hospital', group: 3, title: 'Hospital Management System', tech: 'React · Express · PostgreSQL',
-    summary: 'Manage two clinic schedules. Book a slot, check in a visitor, complete a visit or cancel a booking and see the time reopen.',
+    summary: 'Run a clinic desk across two rooms. Schedule a visit, move a booking, check in a patient and follow the waiting list.',
     purpose: 'I worked on a hospital application with separate staff and patient portals. Appointment scheduling, ward activity, lab requests, pharmacy records and billing share a database.',
     steps: [
       'The React interface presents different workspaces for staff and patients. Each role sees the actions available to it.',
       'The Express API manages visits and related records in PostgreSQL. A booking reserves a time slot, and a cancellation frees it.',
       'A staff member can check in an appointment and finish the visit. The broader application also handles notifications and audit history.'
     ],
-    tryIt: 'Choose a room and day, select a free time, then book it. Switch rooms and return to see the booking. Check in and complete the visit, or cancel before check-in to release the time.',
-    scope: 'Fictional appointments and visit IDs stay in this browser until you close the demo. No real clinic or patient records are connected.'
+    tryIt: 'Book a free slot for a demo patient. Move the booking to a later opening or check in to join the waiting room. Complete the visit to remove it from the queue.',
+    scope: 'Names, visits and schedules are fictional. The browser keeps changes until you reset or close the demo. A patient can have one appointment per room and session.'
   },
   {
     id: 'water', group: 1, title: 'Water Turbidity Monitor', tech: 'Arduino · ThingSpeak · Blynk', linkedin: true,
@@ -102,51 +102,51 @@ const catalogue = [
   },
   {
     id: 'dual', group: 1, title: 'Light & Temperature Controller', tech: 'Proteus · LM358 · 74HC08',
-    summary: 'Two sensor channels drive one relay. Test why a high signal on just one input leaves the output off.',
+    summary: 'Adjust light and temperature on a two-sensor board. Both readings must cross their thresholds to switch on the lamp.',
     purpose: 'I simulated a two-input relay controller in Proteus. It combines a light-dependent resistor and an LM35 temperature sensor with independent reference levels.',
     steps: [
       'A voltage divider converts a change in light into a voltage. The LM35 provides the temperature signal.',
       'Two LM358 comparator stages independently compare the sensor inputs with their references. Each produces a high or low output.',
       'A 74HC08 AND gate requires both outputs to be high. A transistor then drives the relay coil, switching the indicator.'
     ],
-    tryIt: 'Raise the light channel above its reference while keeping the temperature low. Then increase the temperature above its reference to energise the relay.',
-    scope: 'This browser model demonstrates the logic with normalised sensor inputs. It omits physical switching delays and component tolerances.'
+    tryIt: 'Choose the bright and warm preset, then simulate shade. The temperature stays high but the light comparator goes low, so the relay opens.',
+    scope: 'The 3D board illustrates the circuit logic. The light input uses a relative scale. The LM35 produces 10 mV per degree Celsius in this model.'
   },
   {
     id: 'thermal', group: 1, title: 'Temperature-Controlled Switch', tech: 'LM35 · Op-amp · Relay', linkedin: true,
-    summary: 'Adjust a sensor temperature and reference voltage to see the exact point where a relay changes state.',
+    summary: 'Heat an LM35 sensor and watch the lamp switch on. Move the reference voltage to change the trip point.',
     purpose: 'I built a temperature switch around an LM35 sensor and an operational amplifier. A single analog comparison controls the relay without requiring software.',
     steps: [
       'The sensor produces a voltage proportional to temperature. In the ideal model, each degree Celsius adds 10 mV.',
       'The comparator checks this signal against a reference voltage. The browser model treats a reading above the reference as high.',
       'The output drives a relay that switches the load. Changing the reference moves the switching point.'
     ],
-    tryIt: 'Set the reference to 300 mV. At 29 °C the sensor produces 290 mV. Raise it to 31 °C to see the relay switch on at 310 mV.',
-    scope: 'This ideal comparison illustrates the original single-sensor circuit. The light and temperature controller is a separate two-input design.'
+    tryIt: 'Run the heating cycle at 300 mV. At 30 °C the voltages match and the relay stays off. At 31 °C the output rises to 310 mV and the lamp turns on.',
+    scope: 'The board is a 3D illustration of the project. The model uses an ideal comparator and a simulated heating cycle. It omits electrical noise and switching delays.'
   },
   {
     id: 'campus', group: 3, title: 'Campus Network Simulation', tech: 'Cisco Packet Tracer · IPv4', linkedin: true,
-    summary: 'Trace a test packet between two departments and see where it stops when a route or a link is missing.',
+    summary: 'Follow an echo request across two routers. Interrupt the link or remove the return route to diagnose a failed ping.',
     purpose: 'I modelled a campus in Cisco Packet Tracer. Separate departmental networks connect through switches and routers, with static routes between them.',
     steps: [
       'Each department has its own subnet, a range of addresses for local devices. A switch forwards traffic within that range.',
       'When the destination is outside the local subnet, a computer sends the packet to its router. A static route tells the router which neighbour to use.',
       'A ping tests the round trip. A request can reach its target but still time out if the destination has no return route.'
     ],
-    tryIt: 'Send a ping with both paths available. Remove only the return route and try again. Then disconnect the link and compare the point of failure.',
-    scope: 'The reduced topology uses fictional hosts and simulated packets. No network traffic leaves this demo.'
+    tryIt: 'Send a ping. Watch the packet reach PC B and return to PC A. Remove the return route and repeat. Reconnect both routes before trying a link failure.',
+    scope: 'This browser simulation uses a rendered network, sample addresses and illustrative timings. The animation slows the packet down so you can see each hop. No network traffic is sent.'
   },
   {
     id: 'dns', group: 3, title: 'DNS Resolver & HTTP Proxy', tech: 'Python · Sockets · Threads',
-    summary: 'Follow a web request through a domain filter, an address lookup and two caches with different lifetimes.',
+    summary: 'Inspect requests in a proxy log. Compare cached pages, fresh DNS lookups and blocked domains as the clock advances.',
     purpose: 'I built a Python networking lab to show how a hostname becomes an IPv4 address and how a local HTTP proxy can reuse a response.',
     steps: [
       'The resolver checks the blocklist, local records and cached addresses before an external lookup. Successful lookups stay cached for 120 seconds.',
       'The proxy filters the requested domain before checking its response cache. A saved GET response can be reused for 300 seconds.',
       'When the response expires, the proxy resolves the address and retrieves a new response. Threads let the original program handle multiple connections.'
     ],
-    tryIt: 'Send two requests to the same page. The second uses the response cache. Advance 150 seconds, try a new page on the same host, then test the blocked domain.',
-    scope: 'All domains and replies are examples. The demo uses a virtual clock and makes no DNS queries or external HTTP requests.'
+    tryIt: 'Request /home twice, then /labs to reuse the DNS entry. Advance 150 seconds to expire DNS while the pages are cached. Try the blocked domain and inspect the log.',
+    scope: 'The browser models the Python project with example domains, fictional replies and a virtual clock. No real DNS lookups or web requests are made.'
   }
 ];
 
@@ -174,9 +174,9 @@ grid.innerHTML = catalogue.map(p=>`
       <p class="work-tech">${esc(p.tech)}</p>
       <h3>${esc(p.title)}</h3>
       <p class="work-summary">${esc(p.summary)}</p>
-      <div class="work-links${p.id==='vacuum'?' vacuum-links':''}">
+      <div class="work-links${p.id==='vacuum'||p.id==='raabta'?' vacuum-links':''}">
         ${modeLink(p,'demo',p.id==='vacuum'?'Watch demo':'Live demo',play)}
-        ${p.id==='vacuum'?modeLink(p,'sim','Simulation',controller):''}
+        ${p.id==='vacuum'?modeLink(p,'sim','Simulation',controller):p.id==='raabta'?'<a class="work-sim" href="#demo-raabta" aria-label="Simulation for Raabta QR Safety Tags" aria-haspopup="dialog">'+controller+'Simulation</a>':''}
         ${modeLink(p,'docs','Documentation',doc)}
       </div>
     </div>
@@ -252,7 +252,7 @@ function show(p,mode){
     const hasPrototype=p.id==='vacuum';
     simTab.hidden=!hasPrototype;
     projectTabs.classList.toggle('with-prototype',hasPrototype);
-    demoTab.textContent=hasPrototype?'Prototype':'Live demo';
+    demoTab.textContent=hasPrototype?'Prototype':p.id==='raabta'?'Simulation':'Live demo';
     if(hasPrototype){
       prototypePanel=document.createElement('div');
       prototypePanel.className='vac-hardware';

@@ -165,27 +165,13 @@ html:has(#work-dialog[open]) { overflow:hidden }
 #project-links a:hover, #project-links a:focus-visible { background:#e3eee8; outline-offset:-3px }
 #project-links span { font-size:.86rem; color:#50716a; font-variant-numeric:tabular-nums }
 #project-heading[tabindex="-1"]:focus { outline:none }
-.qr-tile {
-  display:flex; align-items:center; width:100%; gap:6%; padding:6%; container-type:inline-size;
-}
-.qr-tile img { width:43%; border-radius:5%; display:block }
-.qr-tile strong { display:block; font:400 12cqw/1.06 "Instrument Serif",serif; letter-spacing:-.02em; color:#fcf6e6 }
-.qr-tile div>span { color:#cef2e5; font-size:5cqw; font-weight:500 }
-.qr-tile small { display:block; font-size:3.75cqw; margin-top:3cqw; color:#ffdc9a }
-.qr-tile [lang] { font-size:1.13em }
-.tag-demo { display:flex; gap:1.5rem; align-items:center }
-.tag-demo img { width:min(38%,14rem); border:1px solid #cddbd3; border-radius:.55rem }
-.tag-demo p { margin:.7rem 0 1rem; color:var(--soft) }
-.tag-demo a, .doc-links a { margin-right:1rem }
+.doc-links a { margin-right:1rem }
 #work-dialog a.work-demo { text-decoration:none; margin-block:.3rem }
 @media(max-width:50rem){
  .primary .project-menu{position:static}
  #project-links{right:4.5vw}
 }
-@media(max-width:40rem){
- .tag-demo { flex-direction:column; gap:.88rem; align-items:start }
- .tag-demo img { width:10.5rem; align-self:center }
-}
+
 @media(max-width:24rem){
  .primary { gap:clamp(.35rem,2.7vw,.75rem) }
  #project-toggle { min-width:1.3rem }
@@ -426,3 +412,29 @@ html:has(#work-dialog[open]) { overflow:hidden }
 
 #work-dialog .street-link{font-size:.88rem;color:#155a50;font-weight:600;text-underline-offset:3px;justify-self:center}
 .lab-hospital .appointments { width:100% }
+
+/* Compact instruments keep their controls reachable below the artwork on phones. */
+.lab-log{padding:.76rem .86rem;background:#f6f9f9;border:1px solid #dbe5e6;border-radius:.55rem;font-size:.87rem}
+.lab-log>strong{font-size:.92rem}
+.lab-log p{display:flex;align-items:baseline;flex-wrap:wrap;gap:.18rem .45rem;justify-content:space-between;color:#405961;padding-top:.43rem;margin-top:.43rem;border-top:1px solid #dfe7e8;font-variant-numeric:tabular-nums}
+.lab-log b{color:#10524a;font-weight:650}
+.lab-hospital .clinic-grid button strong{display:block}
+.clinic-grid button small{display:block;color:#486472;font-size:.74rem;margin-block:.14rem}
+#work-dialog .lab-hospital .clinic-grid button{padding:.46rem .1rem}
+.lab-hospital .clinic-grid button[aria-pressed="true"] strong{color:#076759}
+.lab-hospital .clinic-grid button span{font-size:clamp(.7rem,2.4vw,.8rem)}
+.lab-raabta [lang="ur"]{font-family:"Noto Nastaliq Urdu","Noto Sans Arabic",Tahoma,system-ui,sans-serif;line-height:1.85}
+.lab-raabta .lab-inputs a{padding:.32rem 0;text-align:center}
+.lab-raabta .lab-log{line-height:1.85}
+.lab-inputs select:disabled{background:#f1f5f5;color:#526569;opacity:1}
+.lab-campus .lab-log p,.lab-dns .lab-log p{font-size:.84rem}
+.lab .lab-inputs button:focus-visible,.lab .lab-inputs select:focus-visible,.lab .lab-inputs input:focus-visible{outline:2px solid #b27314;outline-offset:2px}
+@media(max-width:24rem){
+  .lab-hospital .clinic-grid{padding-inline:.42rem;gap:.27rem}
+  .lab-hospital .clinic-grid button small{font-size:.68rem}
+  .lab-hospital .clinic-grid button span{font-size:.68rem}
+  .lab-hospital .appointments header{font-size:.8rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .work-art .packet-animation{display:none}
+}

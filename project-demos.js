@@ -309,65 +309,154 @@ function radarChart(delay,hz){
   return chart('Pulse & echo · '+delay+' μs',pulse,['0','22.5','45 μs'],'#007869',20+(delay+.9)*8)+
     chart('Doppler spectrum · '+(peak-50)*50+' Hz peak',fft,['−2.5','0','+2.5 kHz'],'#2d6a99',20+peak*3.6);
 }
+function newTracks(){
+  return [{km:3,speed:15,bearing:55},{km:4.68,speed:-9,bearing:243},{km:2.1,speed:0,bearing:154}];
+}
+const twoDigits=n=>String(n).padStart(2,'0');
+const paddedAngle=n=>String(n).padStart(3,'0')+'°';
+function bearingXY(o,r=o.km*12){
+  const a=o.bearing*Math.PI/180;
+  return [100+r*Math.sin(a),100-r*Math.cos(a)];
+}
+function radarTable(s){
+  return logPanel('Tracked returns · 6 km scale',s.tracks.map((t,i)=>[
+    (i===s.target?'Selected · ':'')+'T'+twoDigits(i+1)+' · '+paddedAngle(t.bearing),
+    t.km.toFixed(2)+' km · '+(t.speed>0?'+':'')+t.speed+' m/s'
+  ]));
+}
 models.radar={
-  initial:()=>({km:3,speed:15,bearing:55,running:false}),
+  initial:()=>({km:3,speed:15,bearing:55,target:0,tracks:newTracks(),running:false,seconds:0,noise:1}),
   cover:{card:true},period:500,
-  controls:[range('km','Target range',.5,6,' km',.01),range('speed','Closing speed',-30,30,' m/s'),range('bearing','Bearing',0,359,'°'),button('run','Track target'),button('reverse','Reverse direction')],
+  controls:[select('target','Selected target',[[0,'T01'],[1,'T02'],[2,'T03']]),
+    range('km','Target range',.5,6,' km',.01),range('speed','Closing speed',-30,30,' m/s'),range('bearing','Bearing',0,359,'°'),
+    select('noise','Background returns',[[0,'Clean'],[1,'Light clutter'],[2,'Heavy clutter']]),button('run','Track target'),button('reverse','Reverse direction')],
   action(s,k){
+    const t=s.tracks[s.target];
     if(k==='run')s.running=!s.running;
-    if(k==='reverse')s.speed=-s.speed;
+    if(k==='reverse'){t.speed=-(t.speed||t.stoppedSpeed||0);t.stoppedSpeed=0}
+    if(k==='speed'||k==='km')t.stoppedSpeed=0;
+    if(['km','speed','bearing'].includes(k))t[k]=s[k];
     if(k==='tick'){
-      s.km=cap(+(s.km-s.speed/100).toFixed(2),.5,6);
-      if(s.km<=.5||s.km>=6)s.running=false;
+      s.seconds+=10;
+      for(const p of s.tracks){
+        const next=+(p.km-p.speed/100).toFixed(2);
+        p.km=cap(next,.5,6);
+        if(next!==p.km){p.stoppedSpeed=p.speed;p.speed=0}
+      }
+      if(!s.tracks.some(p=>p.speed))s.running=false;
     }
+    Object.assign(s,t);
   },
   render(s){
-    const a=s.bearing*Math.PI/180,r=s.km*12,delay=Number((s.km*2/.3).toFixed(1)),hz=Math.round(s.speed*200/3);
-    const x=100+r*Math.sin(a),y=100-r*Math.cos(a),freq=(hz>0?'+':'')+hz.toLocaleString('en-US')+' Hz';
+    const atLimit=!!s.tracks[s.target].stoppedSpeed,delay=Number((s.km*2/.3).toFixed(1)),hz=Math.round(s.speed*200/3);
+    const [x,y]=bearingXY(s),freq=(hz>0?'+':'')+hz.toLocaleString('en-US')+' Hz';
     const gradId=s.card?'scopeCard':'scopeLive',state=s.speed===0?'Stationary':s.speed>0?'Closing':'Receding';
-    const sweep=times(44,i=>path(`M100 100L${100+72*Math.sin(a-i*.024)} ${100-72*Math.cos(a-i*.024)}`,`rgba(57,247,162,${.48*(1-i/44)})`,2.2));
-    const trail=times(s.speed?4:0,i=>{
-      const rad=r+Math.sign(s.speed)*(i+1)*4;
-      return rad>0&&rad<72?dot(100+rad*Math.sin(a),100-rad*Math.cos(a),1.6,'rgba(255,206,100,'+(1-(i+1)*.19)+')'):'';
+    const epoch=typeof performance==='undefined'?0:performance.now()%3600;
+    const sweep=times(42,i=>path(`M100 100L${100+72*Math.sin(-i*.024)} ${100-72*Math.cos(-i*.024)}`,`rgba(71,251,160,${.48*(1-i/42)})`,2.25));
+    const noise=times(s.noise*142,i=>{
+      const theta=i*2.4,r=71*Math.sqrt(((i*137+7)%397)/397);
+      return dot(100+r*Math.cos(theta),100+r*Math.sin(theta),.34+(i%7)/10,i%5?'#8dffd249':'#84ffe997');
     });
-    const art=rect(0,0,400,200,'#061521','none',0)+
-      `<defs><radialGradient id="${gradId}"><stop stop-color="#125247"/><stop offset="1" stop-color="#061c1f"/></radialGradient></defs>`+
-      dot(100,100,83,'#0b202c','#345568',1)+dot(100,100,73,'url(#'+gradId+')','#50be9b',1)+
-      times(6,i=>dot(100,100,12*(i+1),'none','#4f9d87a3',.69))+
-      times(72,i=>{
-        const angle=i*Math.PI/36,dx=Math.sin(angle),dy=Math.cos(angle),len=i%3===0?6:2;
-        return line(100+dx*74,100+dy*74,100+dx*(74+len),100+dy*(74+len),'#87cdb7',.9)+
-          (i%9===0?line(100,100,100+72*dx,100+72*dy,'#85beac79',.8):'');
-      })+
-      times(4,i=>txt(100+91*Math.sin(i*Math.PI/2),104-91*Math.cos(i*Math.PI/2),'NESW'[i],pale,11))+
-      `<g class="radial-sweep" style="animation-delay:-${typeof performance==='undefined'?0:(performance.now()%3600)}ms">${sweep}${line(100,100,100+Math.sin(a)*72,100-Math.cos(a)*72,'#7effcb',1.45)}</g>`+
-      line(100,100,x,y,'#fcd27c',1.2,'2 3')+dot(100,100,2.4)+trail+dot(x,y,9,'#f8bd462d')+dot(x,y,3.7,gold,'#fff6d8',1.2)+dot(x,y,7,'none',gold,.75)+
-      line(201,20,201,180,'#24434e',1)+txt(220,29,'TRACK 01',mint,11,'start')+txt(383,29,'10 GHz',pale,11,'end')+
-      txt(220,57,Number(s.km.toFixed(2))+' km',white,22,'start')+txt(382,56,String(s.bearing).padStart(3,'0')+'°',pale,15,'end')+
-      txt(220,78,state+' · '+Math.abs(s.speed)+' m/s',blue,12,'start')+
-      line(220,90,382,90,'#294954',1)+txt(220,110,'ECHO DELAY',pale,10,'start')+
-      txt(220,133,delay+' μs',white,20,'start')+txt(220,155,'DOPPLER SHIFT',pale,10,'start')+
-      txt(220,180,freq,gold,21,'start');
-    return {art,status:`Echo after ${delay} μs. ${state} target · ${freq}.`,
-      labels:{run:s.running?'Pause tracking':'Track target'},
-      extra:s.card?'':radarChart(delay,hz)};
+    const tracks=s.tracks.map((t,i)=>{
+      const focus=s.target===i,[u,v]=bearingXY(t),color=focus?gold:'#8bfcd2';
+      const trail=times(t.speed?4:0,j=>{
+        const rad=t.km*12+Math.sign(t.speed)*(j+1)*3.2;
+        return rad>0&&rad<72?dot(...bearingXY(t,rad),1.6-j*.14,color):'';
+      });
+      return trail+dot(u,v,8,color+'31')+dot(u,v,3.05,color,'#effef4',.8)+
+        (focus?rect(u-6.9,v-6.9,13.8,13.8,'none',color,1.6):'')+
+        mono(u+(u<126?10:-10),v+(v>135?-8:11),twoDigits(i+1),color,10,u<126?'start':'end');
+    }).join('');
+    const art=rect(0,0,400,200,'#071721','none',0)+
+      `<defs><radialGradient id="${gradId}"><stop stop-color="#0e5145"/><stop offset="1" stop-color="#022820"/></radialGradient></defs>`+
+      dot(100,100,95,'#061118','#405a5f',1.5)+dot(100,100,84,'#092b28','#355650',1)+dot(100,100,73,'url(#'+gradId+')','#64c3a1',1)+
+      times(6,i=>dot(100,100,12*(i+1),'none','#61b79a88',.68))+
+      times(120,i=>{
+        const angle=i*Math.PI/60,dx=Math.sin(angle),dy=Math.cos(angle),len=i%5===0?6:2;
+        return line(100+dx*74,100+dy*74,100+dx*(74+len),100+dy*(74+len),'#87cdb7',.8)+
+          (i%10===0?line(100,100,100+72*dx,100+72*dy,'#85beac79',.81):'');
+      })+noise+
+      times(4,i=>txt(100+89*Math.sin(i*Math.PI/2),104-89*Math.cos(i*Math.PI/2),'NESW'[i],pale,10))+
+      `<g class="radial-sweep" style="animation-delay:-${epoch}ms">${sweep}${line(100,100,100,28,'#7effcb',1.35)}</g>`+
+      line(100,100,x,y,'#ffda86',1,'2 3')+dot(100,100,2.2)+tracks+
+      rect(202,11,187,178,'#0c2531','#294853',7)+
+      mono(214,31,'T'+twoDigits(s.target+1),mint,15)+mono(378,31,'10 GHz',pale,11,'end')+
+      mono(214,58,s.km.toFixed(2)+' km',white,20)+mono(378,57,paddedAngle(s.bearing),pale,14,'end')+
+      txt(214,77,state+' · '+Math.abs(s.speed)+' m/s',blue,12,'start')+
+      line(214,87,376,87,'#355462',1)+txt(214,106,'Echo delay',pale,12,'start')+
+      mono(378,107,delay+' μs',white,16,'end')+
+      mono(214,135,freq,gold,19)+txt(378,134,'Doppler',pale,11,'end')+
+      times(51,i=>{
+        const h=1+(s.noise*(1+Math.sin(i*3.22+1.7*Math.sin(i*1.09+s.seconds)))*2.29)+23*Math.exp(-(((i-25-hz/100)/1.48)**2));
+        return rect(214+i*3.2,176-h,2.25,h,h>=14?gold:mint,'none',.5);
+      });
+    return {art,status:`Echo after ${delay} μs. ${state} target · ${freq}. Elapsed ${s.seconds} s.`+(atLimit?' Range limit reached. Reverse direction to move back into range.':''),
+      labels:{run:s.running?'Pause tracking':'Track target'},disabled:{reverse:s.speed===0&&!atLimit},
+      extra:s.card?'':radarChart(delay,hz)+radarTable(s)};
   }
 };
 
-// The QR code encodes the public fictional tag, never a guardian account.
-function tagCard(element){
-  element.innerHTML=`<div class="qr-tile"><img src="raabta-tag.svg" alt="Raabta sample QR tag">
-    <div><strong>Raabta</strong><span>QR safety tag</span><small>Scan to try · English / <span lang="ur" dir="rtl">اردو</span></small></div></div>`;
+// This sample uses only the existing public, fictional finder tag.
+function sampleTag(urdu=false,stage=0,location=0){
+  const tr=(a,b)=>urdu?b:a;
+  const ink='#103743',sea='#087361';
+  const options=urdu?['مرکزی دروازہ','لائبریری','استقبالیہ']:['Main gate','Library','Reception'];
+  return equipment('tag-rig')+`<image x="35" y="47" width="121" height="121" href="raabta-tag.svg"/>`+
+    txt(95,182,'RAABTA   /   DEMO',white,10)+
+    rect(210,0,141,200,'#f5faf7','none',0)+rect(210,0,141,40,sea,'none',0)+
+    txt(281,26,'Raabta',white,20)+
+    txt(281,59,'English   /   اردو',sea,12)+
+    (stage?dot(280,94,18,'#d4f1e8')+path('M271 94l6 6 12-13',sea,3)+
+      txt(281,132,options[location],ink,14)+txt(281,157,tr(['','Reported','Reviewed','Resolved'],['','اطلاع مل گئی','جائزہ لیا گیا','حل ہو گیا'])[stage],sea,15):
+      txt(281,89,tr('Meeting point','ملاقات کی جگہ'),ink,14)+
+      rect(222,102,117,28,'#fff','#d0e2db',5)+txt(280,121,options[location],ink,13)+
+      rect(222,141,117,29,sea,'none',5)+txt(280,160,tr('Send report','اطلاع بھیجیں'),white,13))+
+    txt(280,189,tr('SAMPLE TAG','نمونہ ٹیگ'),'#53706c',10);
 }
+function tagCard(element){element.innerHTML=board(sampleTag())}
 function tagDemo(p,el){
-  el.innerHTML=`<div class="tag-demo">
-    <img src="raabta-tag.svg" alt="Scan to open Raabta’s fictional finder tag">
-    <div><h3>Try the Raabta finder form</h3><p>Scan this code with your phone or open the live app. Switch between English and Urdu and try a sample report.</p>
-    <a class="work-demo" href="${p.external}" target="_blank" rel="noopener">Open finder demo ↗</a>
-    <a href="https://raabta-qr.vercel.app/" target="_blank" rel="noopener">Open Raabta ↗</a></div>
-    </div><p class="lab-note">${p.scope}</p>`;
-  return {dispose(){},setPaused(){}};
+  let urdu=false,stage=0,place=0;
+  el.innerHTML=`<div class="lab instrument lab-raabta">
+    <div><div class="work-art" aria-hidden="true"></div><div class="lab-result" role="status"></div>
+    <div class="lab-extra"></div></div>
+    <div class="lab-inputs">
+    <div class="lab-label"><h3>Sample report</h3><button type="button" data-key="reset">Reset</button></div>
+    <label><span class="lang-name">Language</span><select data-key="lang"><option>English</option><option lang="ur">اردو</option></select></label>
+    <label><span class="place-name"></span><select data-key="place"></select></label>
+    <button type="button" data-key="step"></button>
+    <a href="${p.external}" target="_blank" rel="noopener">Open live finder demo ↗</a></div></div><p class="lab-note">${p.scope}</p>`;
+  const q=sel=>el.querySelector(sel);
+  function draw(){
+    const tr=(en,ur)=>urdu?ur:en;
+    const points=tr(['Main gate','Library','Reception'],['مرکزی دروازہ','لائبریری','استقبالیہ']);
+    const feedback=tr(['Choose a meeting point for the sample report.','The sample report is in the coordinator queue.','The coordinator reviewed the meeting point.','The coordinator closed this sample case.'],['نمونہ رپورٹ کے لیے ملاقات کی جگہ منتخب کریں۔','رپورٹ کوآرڈینیٹر کو بھیج دی گئی ہے۔','کوآرڈینیٹر نے جگہ کی تصدیق کی ہے۔','یہ معاملہ حل کر دیا گیا ہے۔']);
+    q('.work-art').innerHTML=board(sampleTag(urdu,stage,place));
+    q('.lab-result').textContent=feedback[stage];
+    q('.lab-label h3').textContent=tr('Sample report','نمونہ رپورٹ');
+    q('[data-key="reset"]').textContent=tr('Reset','دوبارہ شروع کریں');
+    q('.lab-inputs a').textContent=tr('Open live finder demo ↗','اصل ڈیمو کھولیں ↗');
+    q('.lang-name').textContent=tr('Language','زبان');
+    q('.place-name').textContent=tr('Meeting point','ملاقات کی جگہ');
+    q('[data-key="step"]').textContent=tr(['Send sample report','Review as coordinator','Mark resolved','New report'],['نمونہ رپورٹ بھیجیں','رپورٹ کا جائزہ لیں','حل کی تصدیق کریں','نئی رپورٹ'])[stage];
+    const sel=q('[data-key="place"]');
+    sel.innerHTML=points.map(v=>`<option>${v}</option>`).join('');
+    sel.selectedIndex=place;sel.disabled=stage!==0;
+    q('.lab-extra').innerHTML=logPanel(tr('Report status','رپورٹ کی صورتحال'),[
+      [tr('Finder','تلاش کرنے والا'),stage?points[place]:tr('Draft','مسودہ')],
+      [tr('Coordinator','کوآرڈینیٹر'),tr(['Waiting','New report','Reviewed','Resolved'],['انتظار','نئی رپورٹ','تصدیق شدہ','حل ہو گیا'])[stage]],
+      [tr('Guardian contact','سرپرست کا رابطہ'),tr('Private','خفیہ')]
+    ]);
+    for(const a of el.querySelectorAll('.lab-result,.lab-extra,.lab-inputs')){
+      a.lang=urdu?'ur':'en';a.dir=urdu?'rtl':'ltr';
+    }
+  }
+  q('[data-key="lang"]').onchange=e=>{urdu=!!e.target.selectedIndex;draw()};
+  q('[data-key="place"]').onchange=e=>{place=e.target.selectedIndex;draw()};
+  q('[data-key="reset"]').onclick=()=>{place=stage=0;urdu=false;q('[data-key="lang"]').selectedIndex=0;draw()};
+  q('[data-key="step"]').onclick=()=>{stage=(stage+1)%4;draw()};
+  draw();return {dispose(){},setPaused(){}};
 }
+
 const slots=['09:00','09:30','10:00','10:30','11:00','11:30'];
 const afternoon=['14:00','14:30','15:00','15:30','16:00','16:30'];
 const stages=['Available','Booked','Checked in','Complete'];
@@ -379,112 +468,241 @@ function clinicDay(offset){
 }
 function session(s){return s.schedules[s.day*2+s.clinic]}
 function clinicSlots(s){return s.clinic?afternoon:slots}
-function recordId(s){return 'V'+String(s.day*20+s.clinic*10+s.slot+101)}
+const patients=['Mira K.','Haris A.','Noor S.','Daniyal R.','Sara M.','Rayyan H.'];
+const patientName=(s,i)=>patients[s.assigned[s.clinic+2*s.day][i]];
+function recordId(s,i=s.slot){return 'V'+s.codes[s.clinic+2*s.day][i]}
 function clinicArt(s){
-  const schedule=clinicSlots(s),st=s.states[s.slot],record=recordId(s);
-  const art=rect(0,0,400,200,'#e8eff5','none',0)+rect(0,0,400,37,'#0a3856','none',0)+
-    rect(13,8,21,21,'#15af9b','none',5)+line(18,18.5,29,18.5,white,3)+line(23.5,13,23.5,24,white,3)+txt(43,24,'Appointments',white,15,'start')+
-    txt(384,23,clinicDay(s.day),pale,12,'end')+
-    txt(15,57,clinics[s.clinic],'#132d47',13,'start')+txt(384,57,'Room 0'+(s.clinic+1),'#3b5969',12,'end')+
-    s.states.map((v,i)=>{
-      const x=14+i%3*126,y=66+Math.floor(i/3)*51,c=statusColors[v],sel=s.slot===i;
-      return rect(x,y,119,45,sel?'#f2fffc':'#fff',sel?'#0f8479':'#dce5ec',6)+
-        txt(x+9,y+18,schedule[i],'#0a2c43',14,'start')+txt(x+110,y+17,v?'V'+(101+s.day*20+s.clinic*10+i):'+',v?'#506878':c,v?10:15,'end')+
-        dot(x+12,y+32,3,c)+txt(x+20,y+36,stages[v],c,11,'start')
-    }).join('')+
-    txt(15,185,s.states.filter(v=>v===0).length+' open slots','#276555',12,'start')+txt(383,185,'DEMO SCHEDULE','#51677b',10,'end');
-  return art;
+  const schedule=clinicSlots(s);
+  const free=s.states.filter(v=>!v).length;
+  const titles=['Time','Demo patient','Visit','Status'];
+  return rect(0,0,400,200,'#f3f7fb','none',0)+rect(0,0,400,34,'#0a3856','none',0)+
+    rect(13,7,20,20,'#15af9b','none',5)+line(18,17,28,17,white,3)+line(23,12,23,22,white,3)+
+    txt(43,22,'Outpatient desk',white,15,'start')+txt(385,22,clinicDay(s.day),pale,12,'end')+
+    txt(14,53,clinics[s.clinic]+'   /   Room 0'+(s.clinic+1),'#16405e',12,'start')+
+    txt(385,53,free+' of 6 open','#116852',12,'end')+
+    rect(12,62,376,23,'#e0ebf4','none',3)+
+    titles.map((v,i)=>txt([21,90,217,293][i],78,v,'#40617b',11,'start')).join('')+
+    s.states.slice(0,4).map((v,i)=>{
+      const y=86+i*28;
+      return rect(12,y,376,27,'#fff','none',0)+
+        txt(21,y+18,schedule[i],'#183854',13,'start')+
+        txt(90,y+18,v?patientName(s,i):'Open slot',v?'#123b56':'#587384',12,'start')+
+        txt(217,y+18,v?recordId(s,i):'—','#496683',12,'start')+
+        rect(284,y+4,95,19,['#e5f7ed','#fff0dc','#e0efff','#eceff2'][v],'none',6)+
+        txt(331,y+18,stages[v],statusColors[v],11);
+    }).join('');
 }
 models.hospital={
   initial:()=>{
     const schedules=[[1,0,2,1,0,0],[0,1,0,0,1,0],[0,1,0,1,0,0],[1,0,0,0,0,0],[0,0,0,1,0,0],[0,0,1,1,0,0]];
-    return {schedules,states:schedules[0],clinic:0,day:0,slot:1,log:[]};
+    const assigned=schedules.map(a=>a.map((state,i)=>state?i:-1));
+    const codes=schedules.map((a,d)=>a.map((_,i)=>101+10*d+i));
+    return {schedules,assigned,codes,serial:160,states:schedules[0],clinic:0,day:0,slot:1,patient:1,log:[]};
   },
+  cover:{card:true},
   controls:[select('clinic','Clinic',[[0,'General medicine · Room 01'],[1,'Outpatients · Room 02']]),select('day','Clinic date',[0,1,2].map(i=>[i,clinicDay(i)])),
-    select('slot','Appointment time',slots.map((slot,i)=>[i,slot])),button('next','Book slot'),button('cancel','Cancel booking')],
+    select('slot','Appointment time',slots.map((slot,i)=>[i,slot])),select('patient','Demo patient',patients.map((v,i)=>[i,v])),
+    button('next','Book slot'),button('cancel','Cancel booking'),button('move','Move to next opening')],
   action(s,k){
     s.states=session(s);
-    const st=s.states[s.slot],time=clinicSlots(s)[s.slot];
-    if(k==='next'&&st<3)s.states[s.slot]++;
-    else if(k==='cancel'&&st===1)s.states[s.slot]=0;
-    else return;
-    s.log.unshift([recordId(s),clinicDay(s.day)+' · '+time,k==='cancel'?'Cancelled':stages[st+1]]);
-    s.log=s.log.slice(0,3);
+    const row=s.day*2+s.clinic,a=s.assigned[row],codes=s.codes[row];
+    const i=s.slot,st=s.states[i],time=clinicSlots(s)[i];
+    if(k==='slot'||k==='clinic'||k==='day'){
+      s.patient=st?a[i]:Math.max(0,patients.findIndex((v,j)=>!a.includes(j)));return;
+    }
+    let event='';
+    if(k==='next'&&st<3){
+      if(!st){
+        if(a.includes(s.patient))return;
+        a[i]=s.patient;codes[i]=++s.serial;
+      }
+      s.states[i]++;event=stages[st+1];
+    }else if(k==='cancel'&&st===1){
+      a[i]=-1;s.states[i]=0;event='Cancelled';
+    }else if(k==='move'&&st===1){
+      const to=s.states.findIndex((v,j)=>j>i&&!v);
+      if(to<0)return;
+      s.states[to]=1;s.states[i]=0;a[to]=a[i];a[i]=-1;codes[to]=codes[i];s.slot=to;
+      event='Moved to '+clinicSlots(s)[to];
+    }else return;
+    s.log.unshift([recordId(s),clinicDay(s.day)+' · '+time,event]);s.log=s.log.slice(0,4);
   },
   render(s){
     const st=s.states[s.slot],time=clinicSlots(s)[s.slot],available=s.states.filter(v=>v===0).length;
-    return {art:clinicArt(s),labels:{next:['Book slot','Check in','Complete visit','Visit complete'][st]},disabled:{next:st===3,cancel:st!==1},
-      status:`${time} · ${st?recordId(s)+' · ':''}${stages[st]}. ${available} of 6 slots available.`,
-      extra:info('Bookings',s.states.filter(v=>v===1).length,'Checked in',s.states.filter(v=>v===2).length)+
-        `<div class="clinic-log"><strong>Recent activity</strong>${s.log.length?s.log.map(([id,when,what])=>`<p><b>${id}</b> ${when} <span>${what}</span></p>`).join(''):'<p>Select a time on the schedule to manage a visit.</p>'}</div>`};
+    const row=s.day*2+s.clinic,who=patientName(s,s.slot);
+    const conflict=!st&&s.assigned[row].includes(s.patient);
+    const waiting=s.states.flatMap((status,i)=>status===2?[[clinicSlots(s)[i]+' · '+patientName(s,i),recordId(s,i)]]:[]);
+    return {art:clinicArt(s),labels:{next:['Book slot','Check in','Complete visit','Visit complete'][st]},
+      disabled:{next:st===3||conflict,cancel:st!==1,move:st!==1||!s.states.some((v,i)=>i>s.slot&&!v)},
+      status:conflict?'This patient already has a visit in this session. Choose another demo patient.':
+        `${time} · ${st?who+' · '+recordId(s)+' · ':''}${stages[st]}. ${available} of 6 slots available.`,alert:conflict,
+      extra:info('Booked',s.states.filter(v=>v===1).length,'Completed',s.states.filter(v=>v===3).length)+
+        logPanel('Waiting room',waiting.length?waiting:[['No patients waiting','']])+
+        (s.log.length?logPanel('Recent activity',s.log.map(([id,when,what])=>[id+' · '+when,what])):'')};
   }
 };
 
-function lamp(on,x,y){
-  const c=on?gold:dim;
-  return dot(x,y,27,on?'#ffcc6829':'none')+dot(x,y,15,on?gold:deep,c)+path(`M${x-6} ${y+21}h12m-10 5h8`,c,2)+
-    times(7,i=>{const a=.75*Math.PI+i*.25*Math.PI;return line(x+23*Math.cos(a),y+23*Math.sin(a),x+29*Math.cos(a),y+29*Math.sin(a),c,2)});
+// Board images are illustrative renders. Logic is calculated for each sensor sample.
+const equipment=(name)=>`<image href="${name}.webp" width="400" height="200"/>`;
+const meter=(x,y,width,amount,trip,color)=>rect(x,y,width,6,'#355266','none',3)+
+  rect(x,y,width*amount,6,color,'none',3)+line(x+width*trip,y-4,x+width*trip,y+10,white,1.6);
+const logPanel=(caption,rows)=>`<div class="lab-log"><strong>${caption}</strong>${rows.map(([k,v])=>`<p><span>${k}</span><b>${v}</b></p>`).join('')}</div>`;
+function controller(s,dual){
+  const sensor=s.temp*10,threshold=dual?s.tempRef*10:s.ref;
+  const heat=sensor>threshold, light=!dual||s.light>s.lightRef;
+  const on=heat&&light,lit=on?gold:pale;
+  const rows=dual?[['Light',s.light+'%',s.light/100,s.lightRef/100,light],['LM35',s.temp+' °C',s.temp/60,s.tempRef/60,heat]]:
+    [['LM35',s.temp+' °C',s.temp/60,s.ref/600,heat],['Sensor',sensor+' mV',sensor/600,s.ref/600,heat]];
+  const art=equipment((dual?'dual':'thermal')+(on?'-on':'-off'))+
+    rect(218,10,172,180,'#081d2afb','#67818d99',10)+
+    txt(231,32,dual?'DUAL INPUT':'TEMP SWITCH',pale,11,'start')+
+    dot(374,27,4,on?'#ffcf62':'#607c8d')+
+    rows.map(([k,v,amt,limit,pass],i)=>{
+      const y=61+47*i;
+      return txt(231,y,k,pale,13,'start')+txt(377,y,v,white,17,'end')+
+        meter(231,y+11,144,amt,limit,pass?mint:blue)
+    }).join('')+line(231,143,377,143,'#365161',1)+txt(231,170,'Relay',pale,14,'start')+
+    txt(377,172,on?'ON':'OFF',lit,23,'end');
+  const compare=(v,ref,u)=>v+u+' '+(v>ref?'&gt;':v===ref?'=':'&lt;')+' '+ref+u;
+  const extra=dual?logPanel('Comparator outputs',[
+    ['Light · '+compare(s.light,s.lightRef,'%'),light?'High':'Low'],
+    ['LM35 · '+compare(sensor,threshold,' mV'),heat?'High':'Low'],
+    ['74HC08 AND gate',Number(light)+' AND '+Number(heat)+' = '+Number(on)]
+  ]):info('LM35 output',sensor+' mV','Switching point',threshold/10+' °C')+
+  logPanel('Sensor readings',s.history.map(([temp,r])=>[temp+' °C · '+temp*10+' mV vs '+r+' mV',temp*10>r?'Relay on':'Relay off']));
+  const status=dual?(on?'Both inputs high. Relay energised.':`Relay off. ${!light&&!heat?'Both inputs are':!light?'Light is':'Temperature is'} at or below ${!light&&!heat?'their thresholds.':'its threshold.'}`):
+    `Relay ${on?'on':'off'} · ${sensor===threshold?'At the threshold.':Math.abs(sensor-threshold)+' mV '+(heat?'above':'below')+' the reference.'} ${threshold<600?'Switches on above '+threshold/10+' °C.':'The reference is at the upper limit.'}`;
+  return {art,status,extra,labels:{cycle:s.running?'Pause cycle':'Run heating cycle',scene:s.dark?'Restore daylight':'Simulate shade'}};
 }
 models.dual={
-  initial:()=>({light:72,temp:42,lightRef:50,tempRef:60}),cover:{temp:70},
-  controls:[range('light','Light input',0,100,'%'),range('lightRef','Light reference',0,100,'%'),range('temp','Temperature input',0,100,'%'),range('tempRef','Temperature reference',0,100,'%')],
-  render(s){
-    const l=s.light>s.lightRef,t=s.temp>s.tempRef,on=l&&t;
-    const row=(y,name,high)=>rect(22,y-22,108,44,deep,high?mint:dim,6)+txt(76,y+5,name,white,14)+line(130,y,172,y,high?mint:dim,2)+dot(150,y,4,high?mint:dim);
-    return {art:row(74,'Light  '+(l?'1':'0'),l)+row(126,'Temp  '+(t?'1':'0'),t)+
-      path('M172 54h36a46 46 0 0 1 0 92h-36Z',mint,2,'#184448')+txt(207,106,'AND',white,17)+line(254,100,310,100,on?gold:dim,3)+lamp(on,337,100)+txt(337,157,on?'ON':'OFF',on?gold:pale,14),
-      status:`Light ${l?'high':'low'} · Temperature ${t?'high':'low'}. ${on?'Both high. Relay energised.':'Relay off. Both signals must exceed their references.'}`};
-  }
+  initial:()=>({light:72,temp:26,lightRef:50,tempRef:30,dark:false}),cover:{temp:36},
+  controls:[range('light','Light input',0,100,'%'),range('lightRef','Light threshold',0,100,'%'),range('temp','Temperature',0,60,' °C'),range('tempRef','Temperature threshold',0,60,' °C'),button('scene','Simulate shade'),button('warm','Bright & warm preset')],
+  action(s,k){
+    if(k==='scene'){s.dark=!s.dark;s.light=s.dark?12:85}
+    if(k==='warm'){s.dark=false;s.light=85;s.temp=39}
+    if(k==='light')s.dark=s.light<35;
+  },
+  render:s=>controller(s,true)
 };
 models.thermal={
-  initial:()=>({temp:29,ref:300}),cover:{temp:36},
-  controls:[range('temp','Temperature',0,60,' °C'),range('ref','Reference',0,600,' mV',10)],
-  render(s){
-    const on=s.temp*10>s.ref;
-    return {art:rect(36,28,22,115,deep,pale,11)+dot(47,148,20,deep,pale)+dot(47,148,14,peach)+
-      rect(42,138-s.temp*1.65,10,10+s.temp*1.65,peach)+txt(106,58,s.temp+' °C',white,20)+txt(106,79,s.temp*10+' mV',pale,13)+
-      path('M75 93H174M75 127H174',mint)+txt(117,151,s.ref+' mV',gold,14)+path('M174 55L264 110L174 165Z',mint,2,'#1b4948')+
-      txt(190,98,'+',white,18)+txt(190,131,'−',white,18)+line(264,110,307,110,on?gold:dim,3)+lamp(on,337,104)+txt(337,159,on?'ON':'OFF',white),
-      status:`Sensor ${s.temp*10} mV · Reference ${s.ref} mV. Relay ${on?'on':'off'}. It turns on above ${s.ref/10} °C.`};
-  }
+  initial:()=>({temp:29,ref:300,history:[[29,300]],running:false,direction:1}),cover:{temp:36},period:560,
+  controls:[range('temp','Temperature',0,60,' °C'),range('ref','Reference',0,600,' mV',10),button('cycle','Run heating cycle'),button('equal','Match reference')],
+  action(s,k){
+    if(k==='cycle'){s.running=!s.running;return}
+    if(k==='tick'){
+      const lo=Math.max(0,s.ref/10-5),hi=Math.min(60,s.ref/10+5);
+      if(s.temp>=hi)s.direction=-1;
+      if(s.temp<=lo)s.direction=1;
+      s.temp+=s.direction;
+    }else{s.running=false;if(k==='equal')s.temp=s.ref/10}
+    s.history.unshift([s.temp,s.ref]);s.history.length=Math.min(4,s.history.length);
+  },
+  render:s=>controller(s,false)
 };
 
-const boxNode=(x,y,text,c)=>rect(x-49,y-19,98,38,deep,c,7)+txt(x,y+5,text,white,14);
+// Local, deterministic network demonstrations. No probes, sockets or requests.
+const networkHosts=['10.0.1.10','10.0.2.10'];
+const hms=(seconds)=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(i=>String(i).padStart(2,'0')).join(':');
+const activity=(x,y,active)=>dot(x,y,6,active?'#50f7b335':'#ff7d5a36')+dot(x,y,3,active?'#57ebb5':peach);
+const routeDevices=['PC A','SW 01','Router A','Router B','SW 02','PC B'];
+const hop=[[75,127],[75,78],[149,69],[251,69],[325,78],[325,127]];
+const pingSteps=[0,1,2,3,4,5,4,3,2,1,0];
 models.campus={
-  initial:()=>({link:true,back:true,sent:false}),cover:{sent:true},
+  initial:()=>({link:true,back:true,sent:false,running:false,step:0,seq:0,lost:0,log:[]}),
+  cover:{sent:true,step:10,seq:1,card:true},period:345,
   controls:[button('ping','Send ping'),button('back','Remove return route'),button('link','Disconnect link')],
-  action(s,k){s.sent=k==='ping';if(k==='link')s.link=!s.link;if(k==='back')s.back=!s.back},
+  action(s,k){
+    if(k==='link'||k==='back'){s[k]=!s[k];s.running=s.sent=false;s.step=0;return}
+    if(k==='ping'){s.sent=true;s.running=true;s.seq++;s.step=0;return}
+    if(k!=='tick'||!s.running)return;
+    s.step++;
+    if(s.step===(s.link?(s.back?10:7):2)){
+      s.running=false;
+      if(s.step!==10)s.lost++;
+      s.log.unshift(['ICMP #'+s.seq,s.step===10?'Reply · '+(3+(s.seq*7%13)/10).toFixed(1)+' ms':s.step===7?'Timeout · Router B':'Link down · Router A']);
+      s.log=s.log.slice(0,4);
+    }
+  },
   render(s){
-    const a=s.sent&&s.link?mint:dim,b=s.sent&&s.back&&s.link?gold:dim;
-    return {art:boxNode(80,65,'Router A',mint)+boxNode(320,65,'Router B',mint)+
-      line(129,56,268,56,a,2,s.link?'':'5 6')+path('M258 50l10 6-10 6',a)+line(271,75,132,75,b,2,s.link&&s.back?'':'5 6')+path('M142 69l-10 6 10 6',b)+
-      txt(200,38,s.link?'Request':'Link down',s.link?pale:peach,13)+txt(200,100,s.back?'Reply':'No route',s.back?pale:peach,13)+
-      [80,320].map((x,i)=>line(x,84,x,126,dim)+rect(x-24,103,48,11,dim,deep,2)+times(5,j=>dot(x-16+j*8,108,2,blue))+rect(x-25,126,50,29,deep,white,3)+line(x,155,x,162,pale)+line(x-12,162,x+12,162,pale)+txt(x,183,`10.0.${i+1}.10`,white,13)).join(''),
-      labels:{link:s.link?'Disconnect link':'Reconnect link',back:s.back?'Remove return route':'Restore return route'},
-      status:!s.sent?'Ready to send a test packet between two subnets.':!s.link?'Link down. Router A cannot reach Router B.':!s.back?'Timed out. The request arrived, but Router B has no route back.':'Reply received. Both the request and the return path worked.'};
+    const step=s.step,failed=s.sent&&!s.running&&step!==10,ok=s.sent&&!failed&&!s.running;
+    const badge=s.card?'Ping test':s.running?(step>=5?'Reply':'Request'):failed?'Dropped':ok?'Delivered':'Ready';
+    const a=pingSteps[step],where=routeDevices[a];
+    const top=rect(0,0,400,34,'#071927ed','none',0)+activity(18,17,s.link)+
+      txt(30,22,'CAMPUS  /  ICMP',white,12,'start')+txt(385,22,badge.toUpperCase(),failed?peach:mint,12,'end');
+    let art=equipment('campus-rig')+top+
+      txt(75,49,'LAN A',pale,11)+txt(325,49,'LAN B',pale,11)+
+      txt(149,49,'R1',white,12)+txt(251,49,'R2',white,12)+
+      rect(134,121,132,43,'#071e2aeb','#6698a768',7)+
+      txt(200,138,s.link?'Transit link up':'Transit link down',s.link?mint:peach,12)+
+      txt(200,155,s.back?'Return route set':'No return route',s.back?pale:gold,11)+
+      [75,325].map((x,i)=>rect(x-55,176,110,19,'#071926f2','none',4)+txt(x,190,networkHosts[i],white,12)).join('');
+    if(!s.link)art+=path('M193 83l14 14m-14 0 14-14',peach,3);
+    const hopPath='M75 127L75 87L149 87L251 87L325 87L325 127';
+    if(s.card){
+      art+=`<path d="${hopPath}" fill="none" stroke="#8ff2e5" stroke-dasharray="3 5" stroke-width="1.3"/><circle r="4.1" class="packet-animation" fill="#ffda85" stroke="#492711"><animateMotion dur="3.6s" repeatCount="indefinite" path="${hopPath}L325 87L251 87L149 87L75 87L75 127"/></circle>`;
+    }else if(s.sent){
+      const [x,y]=hop[a],c=failed?peach:step>=5?gold:mint;
+      art+=dot(x,y,13,c+'33',c,1.2)+rect(x-7,y-5,14,10,c,'#102834',2)+path(`M${x-6} ${y-4}l6 5 6-5`,'#102834',1.4);
+    }
+    const status=!s.sent?'Ready to ping '+networkHosts[1]+' from '+networkHosts[0]+'.':
+      s.running?`ICMP #${s.seq} · ${step>=5?'Echo reply':'Echo request'} at ${where}.`:
+      !s.link?'Link down. The request stopped at Router A.':!s.back?'Timed out. The request arrived, but Router B has no return route.':
+      `Reply received from 10.0.2.10 · 32 bytes · TTL 62 · ${(3+(s.seq*7%13)/10).toFixed(1)} ms.`;
+    const count=s.seq-Number(s.running);
+    const extra=info('Completed pings',count,'Packet loss',count?Math.round(s.lost*100/count)+'%':'—')+
+      logPanel('Routing table', [['R1 → 10.0.2.0/24',s.link?'via 10.0.0.2':'Link down'],['R2 → 10.0.1.0/24',!s.back?'No route':s.link?'via 10.0.0.1':'Link down']])+
+      (s.log.length?logPanel('Ping history',s.log):'');
+    return {art,status,extra,alert:failed,disabled:{link:s.running,back:s.running,ping:s.running},labels:{ping:s.running?'Tracing packet…':'Send ping',link:s.link?'Disconnect link':'Reconnect link',back:s.back?'Remove return route':'Restore return route'}};
   }
 };
 const testURLs=['campus.example/home','campus.example/labs','blocked.example'];
+const netStages=['Ready','HTTP hit','DNS hit','Origin','Blocked'];
+const stageName=stage=>netStages[stage<0?4:stage];
+const mono=(x,y,label,c=white,size=13,anchor='start')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="500" font-family="ui-monospace,Consolas,monospace" fill="${c}">${label}</text>`;
 models.dns={
-  initial:()=>({page:0,clock:0,dnsUntil:0,cache:[0,0],log:'Choose a page and send a sample request.',stage:0}),
-  cover:{stage:3,dnsUntil:120,cache:[300,0]},
-  controls:[select('page','Sample page',testURLs.map((url,i)=>[i,url])),button('request','Send request'),button('advance','Advance 150 s')],
+  initial:()=>({page:0,clock:0,dnsUntil:0,cache:[0,0],log:'Send a request to populate the caches.',stage:0,entries:[],hits:0,allowed:0,running:false}),
+  cover:{stage:3,dnsUntil:120,cache:[300,0],clock:8,card:true},period:1000,
+  controls:[select('page','Sample page',testURLs.map((url,i)=>[i,url])),button('request','Send request'),button('advance','Advance 150 s'),button('clockrun','Start clock'),button('flush','Clear caches')],
   action(s,k){
+    if(k==='clockrun'){s.running=!s.running;return}
+    if(k==='tick'){s.clock++;return}
     if(k==='advance')s.clock+=150;
+    if(k==='flush'){s.dnsUntil=0;s.cache=[0,0];s.log='Both caches cleared. The request history is preserved.';s.stage=0;return}
     if(k!=='request'){s.stage=0;s.log='Send a request to check the current caches.';return}
-    if(s.page===2){s.stage=-1;s.log='Blocked by the domain filter before any cache or origin lookup.';return}
-    if(s.cache[s.page]>s.clock){s.stage=1;s.log='HTTP cache hit. The proxy served a saved response and skipped DNS.';return}
-    const hit=s.dnsUntil>s.clock;
-    if(!hit)s.dnsUntil=s.clock+120;
-    s.cache[s.page]=s.clock+300;s.stage=hit?2:3;
-    s.log=`HTTP cache miss. ${hit?'DNS cache hit.':'DNS cache miss. Sample address resolved.'} Response saved for 300 s.`;
+    if(s.page===2){s.stage=-1;s.log='403 Forbidden. The proxy blocked the domain before lookup.'}
+    else{
+      s.allowed++;
+      if(s.cache[s.page]>s.clock){s.hits++;s.stage=1;s.log='HTTP cache hit. The saved page was returned without a DNS lookup.'}
+      else{
+        const hit=s.dnsUntil>s.clock;
+        if(!hit)s.dnsUntil=s.clock+120;
+        s.cache[s.page]=s.clock+300;s.stage=hit?2:3;
+        s.log=`HTTP cache miss. ${hit?'DNS cache hit.':'DNS cache miss.'} Saved the new response for 300 seconds.`;
+      }
+    }
+    s.entries.unshift([hms(s.clock)+' · '+['/home','/labs','blocked.example'][s.page],(s.stage<0?'403':'200')+' · '+stageName(s.stage)]);
+    s.entries=s.entries.slice(0,5);
   },
   render(s){
-    const ttl=end=>Math.max(0,(end||0)-s.clock);
-    return {art:txt(29,40,'GET',mint,14,'start')+txt(68,40,testURLs[s.page],white,14,'start')+txt(370,40,s.clock+' s',gold,14,'end')+
-      line(40,91,360,91,dim,2,'5 6')+boxNode(76,91,'Filter',s.stage<0?peach:mint)+boxNode(200,91,'HTTP cache',s.stage>=1?mint:dim)+boxNode(324,91,'DNS',s.stage>=2?mint:dim)+
-      txt(76,143,s.page===2?'Block':'Allow',s.page===2?peach:mint,16)+txt(200,143,ttl(s.cache[s.page])+' s',white,19)+txt(324,143,(s.page===2?0:ttl(s.dnsUntil))+' s',white,19)+txt(200,176,'REMAINING CACHE TIME',pale,11),
-      status:s.log};
+    const ttl=end=>Math.max(0,(end||0)-s.clock),blocked=s.stage===-1;
+    const a=ttl(s.cache[s.page]),b=s.page===2?0:ttl(s.dnsUntil);
+    const phase=blocked?'403 Forbidden':s.stage?'200 OK':'Ready';
+    const raw=blocked?'DENY   Domain policy':s.stage===1?'CACHE  Response served locally':s.stage===2?'DNS    Cached 192.0.2.24':s.stage===3?'DNS    Resolved 192.0.2.24':'PROXY  Listening for requests';
+    const art=rect(0,0,400,200,'#101d2e','none',0)+rect(0,0,400,33,'#22344a','none',0)+
+      ['#ff7c75','#ffc76a','#64d9ab'].map((c,i)=>dot(17+14*i,16,4,c)).join('')+
+      mono(68,21,'proxy.log',pale,13)+mono(382,21,hms(s.clock),pale,13,'end')+
+      mono(17,61,'GET',mint,15)+mono(55,61,testURLs[s.page],white,15)+
+      mono(17,87,raw,blocked?peach:blue,14)+mono(17,111,'HTTP/1.1',pale,14)+mono(99,111,phase,blocked?peach:mint,14)+
+      line(17,129,381,129,'#374c60',1)+
+      [a,b].map((seconds,i)=>{
+        const x=17+i*192,c=i?blue:mint;
+        return txt(x,156,i?'DNS TTL':'HTTP TTL',pale,12,'start')+mono(x+172,157,seconds+' s',white,16,'end')+
+          rect(x,170,172,7,'#354e62','none',3)+rect(x,170,172*seconds/(i?120:300),7,c,'none',3)
+      }).join('');
+    return {art,status:s.log,alert:blocked,labels:{clockrun:s.running?'Pause clock':'Start clock'},
+      extra:info('HTTP cache hits',s.hits+' of '+s.allowed,'Last result',stageName(s.stage))+
+        logPanel('Cache expiry',[['campus.example',ttl(s.dnsUntil)+' s'],['/home',ttl(s.cache[0])+' s'],['/labs',ttl(s.cache[1])+' s']])+
+        (s.entries.length?logPanel('Request history',s.entries):'')};
   }
 };
 
@@ -593,7 +811,7 @@ function controlMarkup(c){
 function clinicView(art){
   art.removeAttribute('aria-hidden');
   art.innerHTML=`<section class="appointments" aria-label="Appointment schedule">
-    <header><strong>✚ &nbsp;Appointments</strong><span></span></header>
+    <header><strong>✚ &nbsp;Outpatient desk</strong><span></span></header>
     <div class="clinic-room"><b></b><span></span></div>
     <div class="clinic-grid">${times(6,i=>`<button type="button" data-slot="${i}"></button>`)}</div>
     <div class="clinic-room"><span class="clinic-free"></span><small>Demo schedule</small></div></section>`;
@@ -606,7 +824,7 @@ function clinicView(art){
     for(const b of art.querySelectorAll('[data-slot]')){
       const i=Number(b.dataset.slot),st=s.states[i];
       b.setAttribute('aria-pressed',String(i===s.slot));
-      b.innerHTML=`<strong>${clinicSlots(s)[i]}</strong><span style="color:${statusColors[st]}">${stages[st]}</span>`;
+      b.innerHTML=`<strong>${clinicSlots(s)[i]}</strong><small>${st?patientName(s,i):"Open"}</small><span style="color:${statusColors[st]}">${stages[st]}</span>`;
     }
   };
 }
@@ -616,7 +834,7 @@ function mount(p,el){
   if(p.id==='vacuum')return window.vacuumRoom.mount(p,el);
   const model=models[p.id];
   let s=model.initial(),timer=null,paused=false;
-  const enhanced=['route','tank','radar','water','hospital'].includes(p.id);
+  const enhanced=['route','tank','radar','water','hospital','dual','thermal','campus','dns'].includes(p.id);
   el.innerHTML=`<div class="lab${enhanced?' instrument lab-'+p.id:''}">
     <div><div class="work-art board-${p.id}" aria-hidden="true"></div>
     <div class="lab-result" role="status" aria-live="polite"></div><div class="lab-extra"></div></div>
@@ -648,6 +866,7 @@ function mount(p,el){
     else{
       if(clinic){
         clinic(s);
+        lab.querySelector('[data-key="patient"]').disabled=!!s.states[s.slot];
         [...lab.querySelector('[data-key="slot"]').options].forEach((o,i)=>{o.textContent=clinicSlots(s)[i]+' · '+stages[s.states[i]]});
       }else if(image)image.draw(s);else art.innerHTML=board(view.art);
       if(output.textContent!==view.status)output.textContent=view.status;
@@ -688,7 +907,7 @@ function mount(p,el){
     const target=e.target.closest('button');
     if(!target)return;
     if(target.hasAttribute('data-slot')){
-      s.slot=Number(target.dataset.slot);refresh();return;
+      s.slot=Number(target.dataset.slot);model.action(s,'slot');refresh();return;
     }
     const key=target.dataset.key;
     if(key==='reset'){
