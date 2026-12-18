@@ -193,7 +193,7 @@ function brush(c){
     disk(-5,0,8,'#bec4c6');disk(-5,0,6.5,'#32484d');disk(-5,0,4,'#122a30');
     box(6,-6,4,12,2,'#35474c');disk(8,-2,1.3,active?'#5dffcb':'#ffce7b');c.restore();
   }
-  function draw(s,layer,cover=false){
+  function draw(s,layer){
     c.drawImage(layer,0,0,800,400);
     const [sx,sy]=xy(stools[s.stool]);
     shadow(()=>disk(sx,sy,22,'#714434'));disk(sx,sy,20,'#d79750');disk(sx,sy,15,'#e8ae65');
@@ -211,10 +211,7 @@ function brush(c){
       }
     }
     const [x,y]=xy(s.i),[u,v]=xy(s.next??s.i);
-    robot(x+(u-x)*s.progress,y+(v-y)*s.progress,s.angle,(s.running||cover)&&s.suction,(s.running&&s.suction)?s.progress*6.28:0);
-    if(cover){
-      box(15,16,222,41,20,'#0c2b30ec');disk(38,36,5,'#83edcb');c.fillStyle='#f7f7ee';c.font='600 20px sans-serif';c.fillText('Room simulation',53,43);
-    }
+    robot(x+(u-x)*s.progress,y+(v-y)*s.progress,s.angle,s.running&&s.suction,(s.running&&s.suction)?s.progress*6.28:0);
   }
   return {room,draw};
 }
@@ -226,14 +223,12 @@ function scene(el){
   brush(b).room();
   const painter=brush(c);
   el.replaceChildren(canvas);
-  return {canvas,paint:(state,cover)=>painter.draw(state,layer,cover)};
+  return {canvas,paint:state=>painter.draw(state,layer)};
 }
 function poster(el){
-  const s=newRoom();
-  s.i=104;s.angle=0;s.trail=[96,97,98,99,100,101,102,103,104];
-  for(const n of s.trail)s.dust.delete(n);
-  s.route=plan(s);
-  scene(el).paint(s,true);
+  el.innerHTML=`<img src="vacuum-poster.webp" width="720" height="1280" loading="lazy" alt="">
+    <img src="vacuum-chassis.webp" width="900" height="1600" loading="lazy" alt="">
+    <span aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.8q0-1.6 1.5-.8l9 5.1q1.5.9 0 1.8l-9 5.1q-1.5.8-1.5-.8z"/></svg>0:25</span>`;
 }
 function mount(p,el){
   el.innerHTML=`<div class="vac-sim">

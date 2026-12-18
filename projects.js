@@ -89,16 +89,16 @@ const catalogue = [
     scope: 'The preview uses a relative 0–100 scale. These are simulated readings, without calibration in physical units. Water clarity alone cannot establish drinking safety.'
   },
   {
-    id: 'vacuum', group: 1, title: 'Smart Vacuum Cleaner', tech: 'Embedded control · Motors · Sensors', linkedin: true,
-    summary: 'Place dust around a furnished room, move the stool and watch the cleaner plan a route around obstacles.',
-    purpose: 'I integrated a suction motor, control electronics and a compact filtration chamber in an embedded vacuum prototype. The design brings motor control and obstacle detection together.',
+    id: 'vacuum', group: 1, title: 'Smart Vacuum Cleaner', tech: 'Arduino Uno · Motor control · Robotics', linkedin: true,
+    summary: 'I built a four-wheel vacuum that I can steer from my phone. Watch it pick up paper scraps and see the wiring beneath the cover.',
+    purpose: 'I built a small, phone-controlled vacuum around an Arduino Uno. The four-wheel chassis carries the drive motors, a suction motor and a compact filtration chamber.',
     steps: [
-      'The controller reads the obstacle sensor before moving. A blocked direction calls for a change of course.',
-      'The suction motor creates airflow that carries loose dust into the collection chamber, where the filter traps particles.',
-      'In the interactive model, the cleaner plans a path to the nearest reachable dust patch. It leaves clearance around furniture, turns before moving, and recalculates the path when the stool moves.'
+      'I steer the vacuum with the direction buttons on my phone. The Arduino controls a motor driver, which supplies power to the wheel motors.',
+      'Changing the direction of the wheels on each side lets me turn the vacuum and line up the front hose with the paper scraps.',
+      'The suction motor draws air through the hose. The filter catches debris in the collection chamber as air passes through.'
     ],
-    tryIt: 'Start the cleaner, then move the stool to change its path. Switch suction off to watch the cleaner move without collecting dust. Tap an empty spot on the floor to add another patch.',
-    scope: 'This interactive simulation illustrates the prototype’s obstacle detection and suction controls. The room, route and pickup counts are simulated.'
+    tryIt: 'Watch the turn at 0:06 and the pickup at 0:09. Open the chassis photo to see the motor driver between the two pairs of wheels. In the simulation, move the stool to change the route or switch off suction to see the pickup count stay still.',
+    scope: 'The video shows manual steering and suction. Automatic routing, obstacle avoidance, pickup counts and docking are features of the simulation.'
   },
   {
     id: 'dual', group: 1, title: 'Light & Temperature Controller', tech: 'Proteus · LM358 · 74HC08',
@@ -166,12 +166,14 @@ projectMenu.innerHTML=groups.map((label,i)=>`<a href="${categoryHashes[i]}">${es
 filter.innerHTML = groups.map((label,i)=>`<button type="button" data-filter="${i}" aria-pressed="${!i}">${esc(label)} <span>${projectCounts[i]}</span></button>`).join('');
 grid.innerHTML = catalogue.map(p=>`
   <article class="work-card" data-group="${p.group}">
-    <div class="work-art board-${p.id}" aria-hidden="true" data-poster="${p.id}"></div>
+    ${p.id==='vacuum'
+      ? '<a href="#demo-vacuum" class="work-art board-vacuum" data-poster="vacuum" aria-label="Open Smart Vacuum Cleaner video" aria-haspopup="dialog"></a>'
+      : `<div class="work-art board-${p.id}" aria-hidden="true" data-poster="${p.id}"></div>`}
     <div class="work-copy">
       <p class="work-tech">${esc(p.tech)}</p>
       <h3>${esc(p.title)}</h3>
       <p class="work-summary">${esc(p.summary)}</p>
-      <div class="work-links">${modeLink(p,'demo','Live demo',play)}${modeLink(p,'docs','Documentation',doc)}</div>
+      <div class="work-links">${modeLink(p,'demo',p.id==='vacuum'?'Watch demo':'Live demo',play)}${modeLink(p,'docs','Documentation',doc)}</div>
     </div>
   </article>`).join('');
 for (const art of grid.querySelectorAll('[data-poster]')) labs.poster(art.dataset.poster,art);
@@ -210,23 +212,66 @@ function documentation(p) {
     <h3>How it works</h3><ol>${p.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
     <div class="work-try"><h3>Try it yourself</h3><p>${esc(p.tryIt)}</p></div>
     <h3>Demo scope</h3><p>${esc(p.scope)}</p>
-    <div class="doc-links">${p.external?`<a class="work-demo" href="${p.external}" target="_blank" rel="noopener">${play}Open finder demo ↗</a>`:`<button type="button" class="work-demo" data-screen="demo">${play}Run demo</button>`}
+    <div class="doc-links">${p.external?`<a class="work-demo" href="${p.external}" target="_blank" rel="noopener">${play}Open finder demo ↗</a>`:`<button type="button" class="work-demo" data-screen="demo">${play}${p.id==='vacuum'?'Watch demo':'Run demo'}</button>`}
     ${p.linkedin?'<a href="https://www.linkedin.com/in/sher-nawaz-khattak-12a783335/details/projects/" target="_blank" rel="noopener">LinkedIn projects ↗</a>':''}
     ${p.external?'<a href="https://raabta-qr.vercel.app/" target="_blank" rel="noopener">Open Raabta ↗</a>':''}</div>
     </div>`;
 }
 // Keep both views for the lifetime of one open project. Closing it releases
 // any local photo, timers and sample data, even when the guide is visible.
-let active, demo, demoPanel, guidePanel, trigger;
+const projectTabs = modal.querySelector('.work-switch');
+const demoTab = projectTabs.querySelector('[data-screen="demo"]');
+const simTab = document.createElement('button');
+simTab.type='button';
+simTab.textContent='Simulation';
+simTab.dataset.screen='sim';
+demoTab.after(simTab);
+let active, demo, demoPanel, guidePanel, prototypePanel, trigger;
 function clearDemo(){
   demo?.dispose();
-  active=demo=demoPanel=guidePanel=undefined;
+  if(prototypePanel){
+    const video=prototypePanel.querySelector('video');
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }
+  active=demo=demoPanel=guidePanel=prototypePanel=undefined;
   body.replaceChildren();
 }
 function show(p,mode){
   if(active!==p){
     clearDemo();
     active=p;
+    const hasPrototype=p.id==='vacuum';
+    simTab.hidden=!hasPrototype;
+    projectTabs.classList.toggle('with-prototype',hasPrototype);
+    demoTab.textContent=hasPrototype?'Prototype':'Live demo';
+    if(hasPrototype){
+      prototypePanel=document.createElement('div');
+      prototypePanel.className='vac-hardware';
+      prototypePanel.innerHTML=`
+        <figure>
+          <div class="vac-film">
+            <video controls playsinline preload="metadata" poster="vacuum-poster.webp" src="vacuum-prototype.mp4" width="720" height="1280" aria-label="Phone-controlled vacuum picking up paper scraps" aria-describedby="vac-description"></video>
+            <button type="button" class="vac-play" aria-label="Play prototype video">${play}</button>
+          </div>
+          <figcaption><strong>Phone-controlled test</strong><a href="vacuum-prototype.mp4" target="_blank" rel="noopener" aria-label="Open video in a new tab">Video ↗</a></figcaption>
+        </figure>
+        <figure>
+          <a href="vacuum-chassis.webp" target="_blank" rel="noopener" class="vac-picture">
+            <img width="900" height="1600" src="vacuum-chassis.webp" alt="Arduino Uno wired to the red motor driver between four yellow geared motors">
+            <span><strong>Inside the chassis</strong><u>Full photo ↗</u></span>
+          </a>
+        </figure>
+        <p id="vac-description">I use my phone to steer the front hose over paper scraps. The chassis photo shows the blue Arduino Uno and the red motor driver between the wheels.</p>`;
+      const video=prototypePanel.querySelector('video'), playButton=prototypePanel.querySelector('.vac-play');
+      playButton.addEventListener('click',()=>{
+        video.play().then(()=>video.focus({preventScroll:true})).catch(()=>{playButton.hidden=true});
+      });
+      video.addEventListener('play',()=>{playButton.hidden=true});
+      video.addEventListener('ended',()=>{playButton.hidden=false});
+      body.append(prototypePanel);
+    }
     $('#work-title').textContent=p.title;
     $('#work-stack').textContent=p.tech;
     demoPanel=document.createElement('div');
@@ -235,11 +280,16 @@ function show(p,mode){
     body.append(demoPanel,guidePanel);
   }
   const reading=mode==='docs';
-  demoPanel.hidden=reading;
+  const hardware=prototypePanel && mode==='demo';
+  if(prototypePanel){
+    prototypePanel.hidden=!hardware;
+    if(!hardware)prototypePanel.querySelector('video').pause();
+  }
+  demoPanel.hidden=Boolean(reading||hardware);
   guidePanel.hidden=!reading;
-  if(!reading && !demo) demo=labs.mount(p,demoPanel);
-  demo?.setPaused(reading);
-  if(reading && demo && !p.external){
+  if(!demoPanel.hidden && !demo) demo=labs.mount(p,demoPanel);
+  demo?.setPaused(demoPanel.hidden);
+  if(reading && demo && !p.external && !prototypePanel){
     const action=guidePanel.querySelector('[data-screen="demo"]');
     action.lastChild.textContent='Return to demo';
   }
@@ -251,9 +301,9 @@ function show(p,mode){
   modal.scrollTop=0;
 }
 function route(){
-  const m=location.hash.match(/^#(demo|docs)-([a-z]+)$/);
+  const m=location.hash.match(/^#(demo|docs|sim)-([a-z]+)$/);
   const p=m && catalogue.find(item=>item.id===m[2]);
-  if(p){
+  if(p && (m[1]!=='sim' || p.id==='vacuum')){
     if(!modal.open && !trigger) $('#projects').scrollIntoView({behavior:'instant'});
     show(p,m[1]);
   }else{
@@ -284,7 +334,7 @@ modal.addEventListener('click',e=>{
 function inside(e,r){return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom}
 modal.addEventListener('close',()=>{
   clearDemo();
-  if(/^#(demo|docs)-/.test(location.hash)) {
+  if(/^#(demo|docs|sim)-/.test(location.hash)) {
     if(trigger && history.state?.projectDialog) history.back();
     else history.replaceState(null,'','#projects');
   }

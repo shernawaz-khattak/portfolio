@@ -213,3 +213,53 @@ html:has(#work-dialog[open]) { overflow:hidden }
  .monogram { font-size:1.56rem }
 }
 
+/* The vacuum project opens on the build and keeps the model in its own tab. */
+.work-art.board-vacuum {
+  grid-template-columns:55% 45%; grid-template-rows:minmax(0,1fr); position:relative;
+  overflow:hidden; background:#142e31; flex:none;
+}
+.board-vacuum img { position:absolute; width:55%; height:100%; object-fit:cover; object-position:50% 48%; left:0 }
+.board-vacuum img:nth-child(2){ left:55%; width:45%; object-position:50% 57%; border-left:2px solid #fff }
+.board-vacuum span { display:flex; align-items:center; gap:.35rem; background:#082126ee; color:white;
+  padding:.22rem .6rem; font-size:.81rem; font-weight:600; border-radius:.28rem; position:absolute; left:.8rem; bottom:.8rem }
+.board-vacuum span svg { width:.76rem }
+.board-vacuum:hover span { background:#fff; color:#123a37 }
+#projects a.board-vacuum:focus-visible{outline-offset:-4px}
+#work-dialog .work-switch button[hidden], #work-dialog .vac-play[hidden] { display:none }
+#work-dialog:has(.vac-hardware:not([hidden])) {
+  width:min(94vw,46rem,clamp(37rem,calc(101dvh - 13rem),46rem));
+  --space:clamp(1rem,2.55dvh,1.5rem);
+}
+.vac-hardware:not([hidden]){
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem 1.25rem;
+}
+.vac-hardware figure { margin:0; min-width:0 }
+.vac-film { position:relative; background:#102c31; border-radius:.52rem }
+.vac-hardware :is(video,img) { display:block; width:100%; height:auto; aspect-ratio:9/16; border-radius:.52rem }
+.vac-hardware video:fullscreen { object-fit:contain; border-radius:0 }
+.vac-hardware video:focus-visible { outline:3px solid #b7792b; outline-offset:2px }
+#work-dialog .vac-play {
+  position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%);
+  background:#0a282cec; border:1px solid #ffffffd6; border-radius:50%; color:white;
+  display:grid; place-items:center; width:3.85rem; height:3.85rem; box-shadow:0 .15rem 1rem #081b2366;
+}
+#work-dialog .vac-play svg { width:1.45rem; height:1.45rem; margin-left:.2rem }
+#work-dialog .vac-play:hover { background:#fff; color:#0a282c }
+.vac-picture { display:block; text-decoration:none; text-underline-offset:.2rem }
+.vac-picture:hover u { text-decoration-thickness:2px }
+.vac-hardware :is(figcaption,.vac-picture span){
+  display:flex; justify-content:space-between; align-items:baseline; gap:.25rem; flex-wrap:wrap;
+  font-size:.87rem; margin-top:.63rem;
+}
+.vac-hardware strong { color:var(--ink); font-size:.94rem }
+#vac-description { grid-column:1/-1; font-size:.93rem; color:var(--soft); border-top:1px solid var(--rule); padding-top:.85rem }
+@media (max-width:40rem){
+  .vac-hardware:not([hidden]) { grid-template-columns:minmax(0,1fr); max-width:min(21rem,32dvh); margin-inline:auto }
+  .vac-hardware #vac-description { grid-row:2 }
+  .work-switch.with-prototype { justify-content:space-between; gap:.35rem }
+  #work-dialog .work-switch.with-prototype button { font-size:clamp(.73rem,3.67vw,.9rem) }
+  #work-dialog:has(.vac-hardware:not([hidden])) { width:min(27rem,95vw) }
+}
+@media(max-height:32rem){
+  .vac-hardware:not([hidden]) { max-width:100% }
+}
