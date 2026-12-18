@@ -97,8 +97,8 @@ const catalogue = [
       'Changing the direction of the wheels on each side lets me turn the vacuum and line up the front hose with the paper scraps.',
       'The suction motor draws air through the hose. The filter catches debris in the collection chamber as air passes through.'
     ],
-    tryIt: 'Watch the turn at 0:06 and the pickup at 0:09. Open the chassis photo to see the motor driver between the two pairs of wheels. In the simulation, move the stool to change the route or switch off suction to see the pickup count stay still.',
-    scope: 'The video shows manual steering and suction. Automatic routing, obstacle avoidance, pickup counts and docking are features of the simulation.'
+    tryIt: 'Watch the turn at 0:06 and the pickup at 0:09. Open the chassis photo to see the motor driver between the two pairs of wheels. In the simulation, hold the up arrow to drive forward. Use the right-hand controls to turn and line up the white hose with the scraps. Try a pass with suction off and then reverse over the same paper with suction on.',
+    scope: 'The simulation recreates the phone controls and paper pickup shown in the video. The movement speed and suction range are estimates. The counter tracks virtual scraps.'
   },
   {
     id: 'dual', group: 1, title: 'Light & Temperature Controller', tech: 'Proteus · LM358 · 74HC08',
@@ -213,6 +213,7 @@ function documentation(p) {
     <div class="work-try"><h3>Try it yourself</h3><p>${esc(p.tryIt)}</p></div>
     <h3>Demo scope</h3><p>${esc(p.scope)}</p>
     <div class="doc-links">${p.external?`<a class="work-demo" href="${p.external}" target="_blank" rel="noopener">${play}Open finder demo ↗</a>`:`<button type="button" class="work-demo" data-screen="demo">${play}${p.id==='vacuum'?'Watch demo':'Run demo'}</button>`}
+    ${p.id==='vacuum'?'<button type="button" class="work-demo" data-screen="sim">Try simulation</button>':''}
     ${p.linkedin?'<a href="https://www.linkedin.com/in/sher-nawaz-khattak-12a783335/details/projects/" target="_blank" rel="noopener">LinkedIn projects ↗</a>':''}
     ${p.external?'<a href="https://raabta-qr.vercel.app/" target="_blank" rel="noopener">Open Raabta ↗</a>':''}</div>
     </div>`;
@@ -228,6 +229,7 @@ simTab.dataset.screen='sim';
 demoTab.after(simTab);
 let active, demo, demoPanel, guidePanel, prototypePanel, trigger;
 function clearDemo(){
+  modal.classList.remove('vac-driving');
   demo?.dispose();
   if(prototypePanel){
     const video=prototypePanel.querySelector('video');
@@ -279,6 +281,7 @@ function show(p,mode){
     guidePanel.innerHTML=documentation(p);
     body.append(demoPanel,guidePanel);
   }
+  modal.classList.toggle('vac-driving',mode==='sim');
   const reading=mode==='docs';
   const hardware=prototypePanel && mode==='demo';
   if(prototypePanel){
@@ -328,7 +331,7 @@ modal.addEventListener('click',e=>{
   if(tab && tab.getAttribute('aria-pressed')!=='true'){
     history.replaceState(history.state,'',`#${tab.dataset.screen}-${active.id}`);
     route();
-    if(guidePanel.contains(tab)) $('.work-switch [data-screen="demo"]').focus();
+    if(guidePanel.contains(tab)) (tab.dataset.screen==='sim'?simTab:demoTab).focus();
   } else if(e.target.closest('.work-close') || e.target===modal && !inside(e,modal.getBoundingClientRect())) modal.close();
 });
 function inside(e,r){return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom}
